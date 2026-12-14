@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ECLIPSE TANK TEKKEN 2P — Combate 3D de Tanques para 2 Jugadores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; overflow: hidden; background-color: #05020c; user-select: none; }
+        #webgl-container { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; }
+        #anime-fx-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 4; }
+        .movie-font { font-family: 'Cinzel', serif; }
+    </style>
+</head>
+<body class="text-white">
+    <div id="webgl-container"></div>
+    <canvas id="anime-fx-overlay"></canvas>
+    <div class="fixed top-4 left-4 z-20 bg-black/70 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/15 max-w-xl">
+        <div class="movie-font text-sm font-black text-amber-300">ECLIPSE TANK TEKKEN 2P</div>
+        <p id="hudInfo" class="text-xs text-slate-200 mt-1">J1: WASD mover, E cañón, F embestida, T obús, C guardia, V gancho, Espacio saltar, Shift giro, R impulso, G combo | J2: Flechas mover, 1 cañón, 2 embestida, 3 obús, , guardia, N gancho, K saltar, L giro, ; impulso, M combo</p>
+    </div>
+    <script>
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x16092b, 0.009);
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
+        camera.position.set(0, 11.8, 17.2);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xfda4af, 0x1e1b4b, 1.0));
+        const dirLight = new THREE.DirectionalLight(0xfff1f2, 1.3);
+        dirLight.position.set(12, 20, 10);
+        scene.add(dirLight);
+
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(30, 2, 21), new THREE.MeshToonMaterial({ color: 0x1b1430 }));
+        floor.position.y = -1;
+        scene.add(floor);
+        scene.add(new THREE.GridHelper(28, 14, 0xfb7185, 0x2e1e54));
+
+        function makeTank(colorHex, accentHex, x, z, yaw) {
+            const root = new THREE.Group();
+            root.position.set(x, 0, z);
+            root.rotation.y = yaw;
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.55, 1.9), new THREE.MeshToonMaterial({ color: colorHex }));
+            hull.position.y = 0.55;
+            const turret = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 1.05), new THREE.MeshToonMaterial({ color: accentHex }));
+            turret.position.set(0, 1.0, -0.05);
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.2, 10), new THREE.MeshToonMaterial({ color: 0xfef08a }));
+            barrel.rotation.x = Math.PI / 2;
+            barrel.position.set(0, 1.02, 0.95);
+            root.add(hull, turret, barrel);
+            scene.add(root);
+            return { root, vel: new THREE.Vector3(), yaw, grounded: true, flip: 0, colorHex };
+        }
+
+        const t1 = makeTank(0xe11d48, 0xfbbf24, -5.5, 1.5, Math.PI * 0.5);
+        const t2 = makeTank(0x0284c7, 0x38bdf8, 5.5, -1.5, -Math.PI * 0.5);
+        const bolts = [];
+        const keys = {};
+
+        window.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (e.code === 'KeyE') shoot(t1, 0xfb7185);
+            if (e.code === 'Digit1' || e.code === 'Numpad1') shoot(t2, 0x38bdf8);
+            if (e.code === 'Digit2' || e.code === 'Numpad2') lunge(t2, 12);
+            if (e.code === 'Digit3' || e.code === 'Numpad3') { lunge(t2, 17); shoot(t2, 0xfbbf24); }
+            if (e.code === 'Space' && t1.grounded) { t1.vel.y = 11.5; t1.grounded = false; }
+            if (e.code === 'KeyK' && t2.grounded) { t2.vel.y = 11.5; t2.grounded = false; }
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+        function lunge(tank, power) {
+            const dir = new THREE.Vector3(Math.sin(tank.root.rotation.y), 0, Math.cos(tank.root.rotation.y));
+            tank.vel.x += dir.x * power;
+            tank.vel.z += dir.z * power;
+        }
+
+        function shoot(tank, colorHex) {
+            const dir = new THREE.Vector3(Math.sin(tank.root.rotation.y), 0, Math.cos(tank.root.rotation.y)).normalize();
+            const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: colorHex }));
+            b.position.copy(tank.root.position).add(new THREE.Vector3(0, 1.02, 0)).addScaledVector(dir, 1.6);
+            b.userData = { vel: dir.multiplyScalar(32), life: 1.5 };
+            scene.add(b);
+            bolts.push(b);
+        }
+
+        function stepTank(tank, up, down, left, right, dt) {
+            let mx = 0, mz = 0;
+            if (keys[right]) mx += 1;
+            if (keys[left]) mx -= 1;
+            if (keys[down]) mz += 1;
+            if (keys[up]) mz -= 1;
+            if (mx || mz) {
+                const len = Math.hypot(mx, mz);
+                mx /= len; mz /= len;
+                tank.root.rotation.y = Math.atan2(mx, mz);
+                tank.vel.x += (mx * 10 - tank.vel.x) * 12 * dt;
+                tank.vel.z += (mz * 10 - tank.vel.z) * 12 * dt;
+            } else {
+                tank.vel.x *= Math.pow(0.02, dt);
+                tank.vel.z *= Math.pow(0.02, dt);
+            }
+            tank.vel.y -= 26 * dt;
+            tank.root.position.addScaledVector(tank.vel, dt);
+            if (tank.root.position.y <= 0) { tank.root.position.y = 0; tank.vel.y = 0; tank.grounded = true; }
+            tank.root.position.x = Math.max(-13.5, Math.min(13.5, tank.root.position.x));
+            tank.root.position.z = Math.max(-9.2, Math.min(9.2, tank.root.position.z));
+        }
+
+        let prev = performance.now();
+        function loop(now) {
+            requestAnimationFrame(loop);
+            const dt = Math.min((now - prev) / 1000, 0.05);
+            prev = now;
+            stepTank(t1, 'KeyW', 'KeyS', 'KeyA', 'KeyD', dt);
+            stepTank(t2, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', dt);
+            for (let i = bolts.length - 1; i >= 0; i--) {
+                const b = bolts[i];
+                b.position.addScaledVector(b.userData.vel, dt);
+                b.userData.life -= dt;
+                if (b.userData.life <= 0) { scene.remove(b); bolts.splice(i, 1); }
+            }
+            const midX = ((t1.root.position.x + t2.root.position.x) * 0.5) * 0.25;
+            camera.position.lerp(new THREE.Vector3(midX, 11.8, 17.2), 5 * dt);
+            camera.lookAt(midX, 1.0, -0.5);
+            renderer.render(scene, camera);
+        }
+        window.onload = () => requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
