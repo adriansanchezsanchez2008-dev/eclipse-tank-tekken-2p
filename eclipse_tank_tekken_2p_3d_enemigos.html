@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ECLIPSE TANK TEKKEN 2P — 3D con Enemigos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #05020c;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #webgl-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        #anime-fx-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .movie-font {
+            font-family: 'Cinzel', serif;
+        }
+        .anamorphic-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 56%, rgba(3, 1, 10, 0.85) 100%);
+            z-index: 5;
+        }
+        .letterbox-top, .letterbox-bottom {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 3.5vh;
+            background: #020105;
+            z-index: 10;
+            pointer-events: none;
+            transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .letterbox-top { top: 0; }
+        .letterbox-bottom { bottom: 0; }
+        .overdrive-bars .letterbox-top,
+        .overdrive-bars .letterbox-bottom {
+            height: 7.5vh;
+        }
+        .cinema-btn {
+            background: rgba(12, 9, 24, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cinema-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.42);
+            background: rgba(26, 18, 48, 0.92);
+        }
+        .cinema-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .cinema-btn.active {
+            border-color: #f43f5e;
+            background: rgba(225, 29, 72, 0.32);
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+        }
+        .hud-layer {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .hud-hidden .hud-layer {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Barras de cine y viñeta -->
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
+    <div class="anamorphic-vignette"></div>
+
+    <!-- Contenedor 3D WebGL y Capa FX Anime -->
+    <div id="webgl-container"></div>
+    <canvas id="anime-fx-overlay"></canvas>
+
+    <!-- HUD Superior: Estado de J1 (Akira) y J2 (Sora) + Oleada + Controles -->
+    <header class="hud-layer fixed top-6 left-4 right-4 sm:top-9 sm:left-8 sm:right-8 z-20 flex flex-wrap items-start justify-between gap-3 pointer-events-none">
+        <div class="pointer-events-auto flex flex-wrap items-stretch gap-2.5 sm:gap-3">
+            <!-- JUGADOR 1: AKIRA-TANK -->
+            <div class="bg-black/60 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-rose-500/35 shadow-2xl min-w-[185px] sm:min-w-[235px]">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
+                        <span class="movie-font text-xs sm:text-sm font-black tracking-wider text-rose-300">J1 // AKIRA-TANK</span>
+                    </div>
+                    <span id="p1ScoreText" class="text-[11px] font-extrabold text-amber-200">0 PTS</span>
+                </div>
+
+                <div class="mb-1.5">
+                    <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-0.5">
+                        <span>Vitalidad</span>
+                        <span id="p1HpText">100</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
+                        <div id="p1HpBar" class="h-full bg-gradient-to-r from-rose-600 via-rose-400 to-amber-300 transition-all duration-150" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-rose-200 mb-0.5">
+                        <span>Overdrive [G]</span>
+                        <span id="p1OdText">50%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
+                        <div id="p1OdBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-300 transition-all duration-150" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JUGADOR 2: SORA-TANK -->
+            <div class="bg-black/60 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-cyan-400/35 shadow-2xl min-w-[185px] sm:min-w-[235px]">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
+                        <span class="movie-font text-xs sm:text-sm font-black tracking-wider text-cyan-300">J2 // SORA-TANK</span>
+                    </div>
+                    <span id="p2ScoreText" class="text-[11px] font-extrabold text-cyan-200">0 PTS</span>
+                </div>
+
+                <div class="mb-1.5">
+                    <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300 mb-0.5">
+                        <span>Vitalidad</span>
+                        <span id="p2HpText">100</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
+                        <div id="p2HpBar" class="h-full bg-gradient-to-r from-sky-600 via-cyan-400 to-teal-200 transition-all duration-150" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-cyan-200 mb-0.5">
+                        <span>Overdrive [M]</span>
+                        <span id="p2OdText">50%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
+                        <div id="p2OdBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-200 transition-all duration-150" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insignia de Oleada y Fuego Cruzado -->
+            <div class="bg-black/55 backdrop-blur-md px-3.5 py-2.5 rounded-2xl border border-white/15 shadow-2xl flex flex-col justify-between min-w-[132px]">
+                <span id="waveBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-center">
+                    OLEADA 1
+                </span>
+                <div class="text-[10px] text-center text-slate-300 mt-1 font-semibold">
+                    Hostiles: <span id="enemyCountText" class="text-rose-300 font-extrabold">0</span>
+                </div>
+                <button id="btnFriendlyFire" onclick="toggleFriendlyFire()" class="mt-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">
+                    Fuego J1↔J2: <span id="ffStatus" class="text-emerald-300">ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Botones de Ritmo e Interfaz -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+            <button id="btnSlowMo" onclick="toggleSlowMo()" class="cinema-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-sky-300">
+                <span>⏱️</span> <span class="hidden sm:inline">Cámara Lenta</span>
+            </button>
+            <button id="btnFrenzy" onclick="toggleFrenzy()" class="cinema-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-amber-300">
+                <span>🔥</span> <span class="hidden sm:inline">Modo Frenético</span>
+            </button>
+            <button id="btnHud" onclick="toggleHud()" class="cinema-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-200" title="Ocultar / Mostrar HUD">
+                👁️
+            </button>
+        </div>
+    </header>
+
+    <!-- HUD Inferior: Controles y Acciones -->
+    <footer class="hud-layer fixed bottom-6 left-4 right-4 sm:bottom-9 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <div id="statusToast" class="text-[11px] sm:text-xs font-semibold text-amber-200 bg-black/65 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/15 shadow-lg text-center max-w-4xl">
+            J1: WASD Mover • E Cañón • F Rápido • T Pesado • C Guardia • V Agarre • Espacio Saltar • Shift Mortal • R Impulso • G Combo | J2: Flechas Mover • 1 Cañón • 2 Rápido • 3 Pesado • , Guardia • N Agarre • K Saltar • L Mortal • ; Impulso • M Combo
+        </div>
+        <div class="pointer-events-auto flex flex-wrap justify-center gap-2 sm:gap-2.5 max-w-5xl">
+            <button onclick="fireFighterWeapon(p1, false)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-amber-200 hover:text-white">
+                <span>💥</span> Cañón J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">E</span>
+            </button>
+            <button onclick="triggerPlayerJab(p1)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-rose-200 hover:text-white">
+                <span>🛡️</span> Rápido J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">F</span>
+            </button>
+            <button onclick="triggerPlayerHeavy(p1)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-amber-200 hover:text-white">
+                <span>🔥</span> Pesado J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">T</span>
+            </button>
+            <button onclick="triggerPlayerThrow(p1)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-rose-200 hover:text-white">
+                <span>⚓</span> Gancho J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">V</span>
+            </button>
+            <button onclick="triggerPlayerFlip(p1)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-rose-200 hover:text-white">
+                <span>🌀</span> Mortal J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">SHIFT</span>
+            </button>
+            <button onclick="fireFighterWeapon(p2, false)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-cyan-200 hover:text-white">
+                <span>💥</span> Cañón J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">1</span>
+            </button>
+            <button onclick="triggerPlayerJab(p2)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-cyan-200 hover:text-white">
+                <span>🛡️</span> Rápido J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">2</span>
+            </button>
+            <button onclick="triggerPlayerHeavy(p2)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-cyan-200 hover:text-white">
+                <span>🔥</span> Pesado J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">3</span>
+            </button>
+            <button onclick="triggerPlayerThrow(p2)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-cyan-200 hover:text-white">
+                <span>⚓</span> Gancho J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">N</span>
+            </button>
+            <button onclick="triggerPlayerFlip(p2)" class="cinema-btn px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 text-cyan-200 hover:text-white">
+                <span>🌀</span> Mortal J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">L</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal de Inicio / Fin de Partida -->
+    <div id="gameModal" class="fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="max-w-xl w-full bg-[#0d081c]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-rose-400 mb-2">COMBATE DE TANQUES 3D CON ENEMIGOS • 2 JUGADORES</p>
+            <h2 id="modalTitle" class="movie-font text-2xl sm:text-4xl font-black tracking-wide bg-gradient-to-r from-amber-200 via-rose-300 to-cyan-300 bg-clip-text text-transparent mb-3">
+                ECLIPSE TANK TEKKEN 2P
+            </h2>
+            <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                Combate en 3D con <strong>Akira-Tank (J1)</strong> y <strong>Sora-Tank (J2)</strong> contra oleadas de <strong>Drones</strong> y <strong>Mecas</strong> hostiles, usando disparos, embestidas rápidas, obuses pesados, guardia y gancho rompedor.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
+                <div class="space-y-1">
+                    <div class="font-extrabold text-rose-300 uppercase tracking-wider">Jugador 1 (Akira-Tank)</div>
+                    <div><strong>WASD / E:</strong> Moverse libremente / Cañón</div>
+                    <div><strong>F / T:</strong> Embestida Rápida / Obús Pesado</div>
+                    <div><strong>C / V:</strong> Blindaje Guardia / Gancho Lanzador</div>
+                    <div><strong>Espacio / Shift / R / G:</strong> Saltar / Giro / Impulso / Combo</div>
+                </div>
+                <div class="space-y-1">
+                    <div class="font-extrabold text-cyan-300 uppercase tracking-wider">Jugador 2 (Sora-Tank)</div>
+                    <div><strong>Flechas / 1:</strong> Moverse libremente / Cañón</div>
+                    <div><strong>2 / 3:</strong> Embestida Rápida / Obús Pesado</div>
+                    <div><strong>, o ShiftDer / N:</strong> Blindaje Guardia / Gancho Lanzador</div>
+                    <div><strong>K / L / ; / M:</strong> Saltar / Giro / Impulso / Combo</div>
+                </div>
+            </div>
+            <button id="btnStartGame" onclick="startGame()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wider uppercase bg-gradient-to-r from-rose-600 via-amber-500 to-cyan-500 text-slate-950 shadow-lg hover:brightness-110 transition active:scale-[0.99]">
+                ▶️ Iniciar Combate 3D con Enemigos (2P)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ECLIPSE TANK TEKKEN 2P — ESCENA 3D COMPLETA CON ENEMIGOS, TANQUES Y MOVIMIENTO LIBRE
+         */
+
+        const container = document.getElementById('webgl-container');
+        const fxCanvas = document.getElementById('anime-fx-overlay');
+        const fxCtx = fxCanvas.getContext('2d');
+        const statusToast = document.getElementById('statusToast');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        fxCanvas.width = width;
+        fxCanvas.height = height;
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x16092b, 0.009);
+
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 320);
+        camera.position.set(0, 11.8, 17.2);
+        camera.lookAt(0, 1.3, -0.6);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        container.appendChild(renderer.domElement);
+
+        const game = {
+            started: false,
+            gameOver: false,
+            friendlyFire: true,
+            wave: 1,
+            waveEnemiesRemaining: 0,
+            waveSpawnTimer: 0,
+            hitstopTimer: 0,
+
+            slowMo: false,
+            frenzy: false,
+            timeScale: 1.0,
+            targetTimeScale: 1.0,
+            shake: 0,
+            speedLinesAlpha: 0,
+            impactFlash: 0,
+            invertFrames: 0,
+            chromaticFlash: 0
+        };
+
+        const keys = {};
+
+        function setToast(msg) {
+            statusToast.textContent = msg;
+        }
+
+        function toggleFriendlyFire() {
+            game.friendlyFire = !game.friendlyFire;
+            const el = document.getElementById('ffStatus');
+            el.textContent = game.friendlyFire ? 'ON' : 'OFF';
+            el.className = game.friendlyFire ? 'text-emerald-300' : 'text-rose-400';
+            setToast(game.friendlyFire ? 'Fuego/combate cruzado J1 ↔ J2 activado' : 'Fuego/combate cruzado J1 ↔ J2 desactivado');
+        }
+
+        function updateHudBars() {
+            const p1HpPct = Math.max(0, Math.min(100, (p1.hp / p1.maxHp) * 100));
+            document.getElementById('p1HpBar').style.width = `${p1HpPct}%`;
+            document.getElementById('p1HpText').textContent = `${Math.ceil(p1.hp)}`;
+            document.getElementById('p1OdBar').style.width = `${Math.max(0, Math.min(100, p1.overdrive))}%`;
+            document.getElementById('p1OdText').textContent = `${Math.floor(p1.overdrive)}%`;
+            document.getElementById('p1ScoreText').textContent = `${p1.score.toLocaleString()} PTS`;
+
+            const p2HpPct = Math.max(0, Math.min(100, (p2.hp / p2.maxHp) * 100));
+            document.getElementById('p2HpBar').style.width = `${p2HpPct}%`;
+            document.getElementById('p2HpText').textContent = `${Math.ceil(p2.hp)}`;
+            document.getElementById('p2OdBar').style.width = `${Math.max(0, Math.min(100, p2.overdrive))}%`;
+            document.getElementById('p2OdText').textContent = `${Math.floor(p2.overdrive)}%`;
+            document.getElementById('p2ScoreText').textContent = `${p2.score.toLocaleString()} PTS`;
+
+            document.getElementById('waveBadge').textContent = `OLEADA ${game.wave}`;
+            document.getElementById('enemyCountText').textContent = `${enemies.length + game.waveEnemiesRemaining}`;
+        }
+
+        function toggleSlowMo() {
+            game.slowMo = !game.slowMo;
+            document.getElementById('btnSlowMo').classList.toggle('active', game.slowMo);
+            updateTimeScale();
+        }
+
+        function toggleFrenzy() {
+            game.frenzy = !game.frenzy;
+            document.getElementById('btnFrenzy').classList.toggle('active', game.frenzy);
+            updateTimeScale();
+            if (game.frenzy) {
+                game.chromaticFlash = 0.65;
+                setToast('¡MODO FRENÉTICO! Movimiento y cadencia elevados');
+            }
+        }
+
+        function toggleHud() {
+            document.body.classList.toggle('hud-hidden');
+        }
+
+        function updateTimeScale() {
+            if (game.slowMo) game.targetTimeScale = 0.35;
+            else if (game.frenzy) game.targetTimeScale = 1.32;
+            else game.targetTimeScale = 1.0;
+        }
+
+        // ==========================================
+        // CEL-SHADING (MESHTOON) + CONTORNOS DE TINTA NEGRA
+        // ==========================================
+        function createToonGradient() {
+            const data = new Uint8Array([
+                68, 68, 88, 255,
+                168, 168, 184, 255,
+                255, 255, 255, 255
+            ]);
+            const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+            tex.minFilter = THREE.NearestFilter;
+            tex.magFilter = THREE.NearestFilter;
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        const toonGradient = createToonGradient();
+        const inkOutlineMat = new THREE.MeshBasicMaterial({
+            color: 0x07040e,
+            side: THREE.BackSide
+        });
+
+        function createAnimeMesh(geo, colorHex, outlineScale = 1.045, emissiveHex = 0x000000, emissiveIntensity = 0) {
+            const mat = new THREE.MeshToonMaterial({
+                color: colorHex,
+                gradientMap: toonGradient,
+                emissive: emissiveHex,
+                emissiveIntensity: emissiveIntensity
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+
+            if (outlineScale > 1.0) {
+                const outline = new THREE.Mesh(geo, inkOutlineMat);
+                outline.scale.setScalar(outlineScale);
+                mesh.add(outline);
+            }
+            return mesh;
+        }
+
+        // ==========================================
+        // ILUMINACIÓN Y ARENA 3D DE AZOTEA
+        // ==========================================
+        const hemiLight = new THREE.HemisphereLight(0xfda4af, 0x1e1b4b, 0.92);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff1f2, 1.35);
+        keyLight.position.set(14, 22, 12);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048;
+        keyLight.shadow.mapSize.height = 2048;
+        const scBound = 18;
+        keyLight.shadow.camera.left = -scBound;
+        keyLight.shadow.camera.right = scBound;
+        keyLight.shadow.camera.top = scBound;
+        keyLight.shadow.camera.bottom = -scBound;
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
+        rimLight.position.set(-12, 9, -15);
+        scene.add(rimLight);
+
+        const skyCanvas = document.createElement('canvas');
+        skyCanvas.width = 32;
+        skyCanvas.height = 256;
+        const sCtx = skyCanvas.getContext('2d');
+        const skyGrad = sCtx.createLinearGradient(0, 0, 0, 256);
+        skyGrad.addColorStop(0.0, '#050212');
+        skyGrad.addColorStop(0.32, '#1d0e42');
+        skyGrad.addColorStop(0.58, '#701a5c');
+        skyGrad.addColorStop(0.78, '#e11d48');
+        skyGrad.addColorStop(0.90, '#fb923c');
+        skyGrad.addColorStop(1.0, '#fef08a');
+        sCtx.fillStyle = skyGrad;
+        sCtx.fillRect(0, 0, 32, 256);
+
+        const skyDome = new THREE.Mesh(
+            new THREE.SphereGeometry(180, 32, 24),
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas), side: THREE.BackSide, fog: false })
+        );
+        scene.add(skyDome);
+
+        const sunDisc = new THREE.Mesh(
+            new THREE.CircleGeometry(22, 48),
+            new THREE.MeshBasicMaterial({ color: 0xfef9c3, fog: false })
+        );
+        sunDisc.position.set(-42, 26, -135);
+        sunDisc.lookAt(0, 0, 0);
+        scene.add(sunDisc);
+
+        const ARENA_HALF_W = 14.2;
+        const ARENA_HALF_D = 9.6;
+        const arenaGroup = new THREE.Group();
+        scene.add(arenaGroup);
+
+        const deckMesh = createAnimeMesh(new THREE.BoxGeometry(30, 3.2, 21), 0x1b1430, 1.015);
+        deckMesh.position.y = -1.6;
+        arenaGroup.add(deckMesh);
+
+        const gridHelper = new THREE.GridHelper(28, 14, 0xfb7185, 0x2e1e54);
+        gridHelper.position.y = 0.015;
+        gridHelper.material.opacity = 0.28;
+        gridHelper.material.transparent = true;
+        arenaGroup.add(gridHelper);
+
+        const coverBlocks = [];
+        const coverCoords = [
+            { x: -6.2, z: -2.6, w: 2.2, h: 1.25, d: 1.5 },
+            { x: 0.0, z: 2.8, w: 2.6, h: 1.35, d: 1.5 },
+            { x: 6.2, z: -2.4, w: 2.2, h: 1.25, d: 1.5 }
+        ];
+
+        coverCoords.forEach(c => {
+            const group = new THREE.Group();
+            const body = createAnimeMesh(new THREE.BoxGeometry(c.w, c.h, c.d), 0x2a2145, 1.04);
+            body.position.y = c.h * 0.5;
+            group.add(body);
+
+            const edge = new THREE.Mesh(
+                new THREE.BoxGeometry(c.w + 0.06, 0.08, c.d + 0.06),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            edge.position.y = c.h;
+            group.add(edge);
+
+            group.position.set(c.x, 0, c.z);
+            arenaGroup.add(group);
+            coverBlocks.push({
+                x: c.x,
+                z: c.z,
+                halfW: c.w * 0.5 + 0.48,
+                halfD: c.d * 0.5 + 0.48,
+                height: c.h
+            });
+        });
+
+        const neonPalette = [0xf43f5e, 0x38bdf8, 0xfbbf24, 0xa855f7];
+        for (let i = 0; i < 26; i++) {
+            const ang = (i / 26) * Math.PI * 2;
+            const dist = 34 + (i % 4) * 13;
+            const bx = Math.cos(ang) * dist;
+            const bz = Math.sin(ang) * dist;
+            const bw = 6 + (i % 3) * 2.5;
+            const bh = 22 + (i % 5) * 9;
+
+            const bldg = createAnimeMesh(new THREE.BoxGeometry(bw, bh, bw), 0x100a22, 1.02);
+            bldg.position.set(bx, bh * 0.5 - 20, bz);
+
+            if (i % 2 === 0) {
+                const neon = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, bh * 0.35, 1.5),
+                    new THREE.MeshBasicMaterial({ color: neonPalette[i % neonPalette.length] })
+                );
+                neon.position.set(bw * 0.52, bh * 0.12, 0);
+                bldg.add(neon);
+            }
+            scene.add(bldg);
+        }
+
+        const sakuraCount = 70;
+        const sakuraDummy = new THREE.Object3D();
+        const sakuraInst = new THREE.InstancedMesh(
+            new THREE.PlaneGeometry(0.18, 0.11),
+            new THREE.MeshBasicMaterial({ color: 0xfda4af, side: THREE.DoubleSide }),
+            sakuraCount
+        );
+        scene.add(sakuraInst);
+        const sakuraList = Array.from({ length: sakuraCount }, () => ({
+            x: (Math.random() - 0.5) * 30,
+            y: 0.5 + Math.random() * 11,
+            z: (Math.random() - 0.5) * 22,
+            vx: -3 - Math.random() * 4,
+            vy: -0.5 - Math.random() * 1.0,
+            rx: Math.random() * Math.PI,
+            ry: Math.random() * Math.PI
+        }));
+
+        // ==========================================
+        // EFECTOS 3D: PROYECTILES, CHISPAS, ONDAS Y GHOSTS
+        // ==========================================
+        const playerBullets = [];
+        const enemyBullets = [];
+        const particles3D = [];
+        const shockwaves3D = [];
+        const ghosts3D = [];
+
+        function spawnShockwave(pos, colorHex, maxScale = 6.5) {
+            const mesh = new THREE.Mesh(
+                new THREE.RingGeometry(0.6, 0.85, 32),
+                new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+            );
+            mesh.position.copy(pos);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.userData = { scale: 0.4, maxScale, life: 1.0 };
+            scene.add(mesh);
+            shockwaves3D.push(mesh);
+        }
+
+        function spawnSparks(pos, colorHex, count = 14, speedMult = 1) {
+            const geo = new THREE.OctahedronGeometry(0.11, 0);
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            for (let i = 0; i < count; i++) {
+                const p = new THREE.Mesh(geo, mat);
+                p.position.copy(pos);
+                const th = Math.random() * Math.PI * 2;
+                const ph = Math.random() * Math.PI;
+                const sp = (4 + Math.random() * 9) * speedMult;
+                p.userData = {
+                    vx: Math.sin(ph) * Math.cos(th) * sp,
+                    vy: Math.abs(Math.cos(ph)) * sp * 0.75 + 1.2,
+                    vz: Math.sin(ph) * Math.sin(th) * sp,
+                    life: 1.0,
+                    decay: 1.9 + Math.random() * 1.3
+                };
+                scene.add(p);
+                particles3D.push(p);
+            }
+        }
+
+        function spawnGhostAfterimage(sourceGroup, colorHex) {
+            const ghostMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: 0.34
+            });
+            const ghost = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.05, 1.95), ghostMat);
+            ghost.position.copy(sourceGroup.position);
+            ghost.position.y += 0.65;
+            ghost.rotation.copy(sourceGroup.rotation);
+            ghost.userData = { life: 1.0 };
+            scene.add(ghost);
+            ghosts3D.push(ghost);
+        }
+
+        // ==========================================
+        // TANQUES 3D DE JUGADORES (J1 AKIRA-TANK Y J2 SORA-TANK)
+        // ==========================================
+        class PlayerFighter {
+            constructor(opts) {
+                this.id = opts.id;
+                this.name = opts.name;
+                this.primaryColor = opts.primaryColor;
+                this.secondaryColor = opts.secondaryColor;
+                this.energyColor = opts.energyColor;
+                this.hairColor = opts.hairColor;
+                this.eyeColor = opts.eyeColor;
+
+                this.hp = 100;
+                this.maxHp = 100;
+                this.overdrive = 50;
+                this.score = 0;
+
+                this.root = new THREE.Group();
+                this.root.position.copy(opts.startPos);
+                this.root.rotation.y = opts.startYaw || 0;
+                scene.add(this.root);
+
+                this.vel = new THREE.Vector3();
+                this.facingYaw = opts.startYaw || 0;
+                this.grounded = true;
+                this.invulnTimer = 0;
+                this.flipAngle = 0;
+                this.flipRate = 0;
+                this.runPhase = 0;
+                this.recoilOffset = 0;
+                this.fireCooldown = 0;
+                this.dashCooldown = 0;
+
+                this.attackTimer = 0;
+                this.attackDuration = 0;
+                this.attackKind = null;
+                this.attackHitApplied = false;
+                this.comboStep = 0;
+                this.comboResetTimer = 0;
+                this.guarding = false;
+                this.stunTimer = 0;
+
+                this.buildBody();
+            }
+
+            buildBody() {
+                this.pelvis = new THREE.Group();
+                this.pelvis.position.y = 0.62;
+                this.root.add(this.pelvis);
+
+                const treadMatColor = 0x111827;
+                this.treadL = new THREE.Group();
+                this.treadL.position.set(-0.68, -0.16, 0);
+                this.treadL.add(createAnimeMesh(new THREE.BoxGeometry(0.34, 0.46, 2.05), treadMatColor, 1.06));
+
+                this.treadR = new THREE.Group();
+                this.treadR.position.set(0.68, -0.16, 0);
+                this.treadR.add(createAnimeMesh(new THREE.BoxGeometry(0.34, 0.46, 2.05), treadMatColor, 1.06));
+
+                this.wheelsL = [];
+                this.wheelsR = [];
+                const wheelGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.38, 10);
+                wheelGeo.rotateZ(Math.PI / 2);
+                for (let z = -0.72; z <= 0.72; z += 0.48) {
+                    const wL = createAnimeMesh(wheelGeo, this.secondaryColor, 1.05);
+                    wL.position.set(0, -0.02, z);
+                    this.treadL.add(wL);
+                    this.wheelsL.push(wL);
+
+                    const wR = createAnimeMesh(wheelGeo, this.secondaryColor, 1.05);
+                    wR.position.set(0, -0.02, z);
+                    this.treadR.add(wR);
+                    this.wheelsR.push(wR);
+                }
+                this.pelvis.add(this.treadL, this.treadR);
+
+                const hullBase = createAnimeMesh(new THREE.BoxGeometry(1.16, 0.44, 1.82), this.primaryColor, 1.05);
+                hullBase.position.set(0, 0.04, 0);
+                this.pelvis.add(hullBase);
+
+                const frontGlacis = createAnimeMesh(new THREE.BoxGeometry(1.12, 0.26, 0.55), this.secondaryColor, 1.06);
+                frontGlacis.position.set(0, 0.06, 0.88);
+                frontGlacis.rotation.x = 0.28;
+                this.pelvis.add(frontGlacis);
+
+                this.torso = new THREE.Group();
+                this.torso.position.set(0, 0.26, -0.05);
+                this.pelvis.add(this.torso);
+
+                const turretBody = createAnimeMesh(new THREE.BoxGeometry(0.88, 0.42, 1.02), this.primaryColor, 1.05);
+                turretBody.position.set(0, 0.21, 0);
+                this.torso.add(turretBody);
+
+                const turretTrim = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.92, 0.08, 0.65),
+                    new THREE.MeshBasicMaterial({ color: this.secondaryColor })
+                );
+                turretTrim.position.set(0, 0.26, 0.05);
+                this.torso.add(turretTrim);
+
+                this.scarfSegs = [];
+                let parentScarf = this.torso;
+                for (let i = 0; i < 5; i++) {
+                    const segG = new THREE.Group();
+                    segG.position.set(0, i === 0 ? 0.46 : 0, i === 0 ? -0.35 : -0.28);
+                    const segM = createAnimeMesh(
+                        new THREE.BoxGeometry(0.14 - i * 0.015, 0.05, 0.28),
+                        i % 2 === 0 ? this.energyColor : this.secondaryColor,
+                        1.08
+                    );
+                    segM.position.z = -0.14;
+                    segG.add(segM);
+                    parentScarf.add(segG);
+                    this.scarfSegs.push(segG);
+                    parentScarf = segG;
+                }
+
+                this.head = new THREE.Group();
+                this.head.position.set(0, 0.42, 0.14);
+                this.torso.add(this.head);
+
+                const cupola = createAnimeMesh(new THREE.CylinderGeometry(0.24, 0.28, 0.2, 12), this.hairColor, 1.06);
+                cupola.position.y = 0.1;
+                this.head.add(cupola);
+
+                const visor = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.36, 0.07, 0.08),
+                    new THREE.MeshBasicMaterial({ color: this.eyeColor })
+                );
+                visor.position.set(0, 0.12, 0.24);
+                this.head.add(visor);
+
+                this.shieldMesh = createAnimeMesh(new THREE.BoxGeometry(1.35, 0.85, 0.14), this.energyColor, 1.08);
+                this.shieldMesh.position.set(0, 0.25, 1.15);
+                this.shieldMesh.visible = false;
+                this.pelvis.add(this.shieldMesh);
+
+                this.clawMesh = createAnimeMesh(new THREE.BoxGeometry(0.34, 0.26, 0.65), this.secondaryColor, 1.08);
+                this.clawMesh.position.set(0, -0.05, 0.92);
+                this.pelvis.add(this.clawMesh);
+
+                this.gunGroup = new THREE.Group();
+                this.gunGroup.position.set(0, 0.2, 0.48);
+
+                const barrelBase = createAnimeMesh(new THREE.CylinderGeometry(0.11, 0.13, 0.35, 10), 0x1e1b2e, 1.08);
+                barrelBase.rotation.x = Math.PI / 2;
+                barrelBase.position.z = 0.15;
+                this.gunGroup.add(barrelBase);
+
+                const barrelTube = createAnimeMesh(new THREE.CylinderGeometry(0.075, 0.09, 1.15, 10), this.secondaryColor, 1.08);
+                barrelTube.rotation.x = Math.PI / 2;
+                barrelTube.position.z = 0.78;
+                this.gunGroup.add(barrelTube);
+
+                const muzzleBrake = createAnimeMesh(new THREE.BoxGeometry(0.2, 0.18, 0.22), this.energyColor, 1.08);
+                muzzleBrake.position.z = 1.38;
+                this.gunGroup.add(muzzleBrake);
+
+                this.muzzlePoint = new THREE.Object3D();
+                this.muzzlePoint.position.set(0, 0, 1.54);
+                this.gunGroup.add(this.muzzlePoint);
+
+                this.torso.add(this.gunGroup);
+            }
+
+            jump(vy = 11.5, flipRate = 0) {
+                this.vel.y = vy;
+                this.grounded = false;
+                this.flipRate = flipRate;
+                this.root.scale.set(0.88, 1.16, 0.88);
+                spawnSparks(this.root.position, this.energyColor, 10, 0.65);
+            }
+
+            updatePhysicsAndLimbs(dt, moveSpeedMag) {
+                if (this.invulnTimer > 0) this.invulnTimer -= dt;
+                if (this.fireCooldown > 0) this.fireCooldown -= dt;
+                if (this.dashCooldown > 0) this.dashCooldown -= dt;
+
+                const apex = !this.grounded && Math.abs(this.vel.y) < 2.0;
+                this.vel.y -= (apex ? 15 : 28) * dt;
+
+                this.root.position.addScaledVector(this.vel, dt);
+
+                this.root.position.x = Math.max(-ARENA_HALF_W, Math.min(ARENA_HALF_W, this.root.position.x));
+                this.root.position.z = Math.max(-ARENA_HALF_D, Math.min(ARENA_HALF_D, this.root.position.z));
+
+                for (const cb of coverBlocks) {
+                    if (this.root.position.y < cb.height) {
+                        const dx = this.root.position.x - cb.x;
+                        const dz = this.root.position.z - cb.z;
+                        if (Math.abs(dx) < cb.halfW + 0.35 && Math.abs(dz) < cb.halfD + 0.35) {
+                            const overlapX = (cb.halfW + 0.35) - Math.abs(dx);
+                            const overlapZ = (cb.halfD + 0.35) - Math.abs(dz);
+                            if (overlapX < overlapZ) {
+                                this.root.position.x += dx >= 0 ? overlapX : -overlapX;
+                            } else {
+                                this.root.position.z += dz >= 0 ? overlapZ : -overlapZ;
+                            }
+                        }
+                    }
+                }
+
+                if (this.root.position.y <= 0) {
+                    if (!this.grounded && Math.abs(this.flipRate) > 0.1) {
+                        this.root.scale.set(1.2, 0.82, 1.2);
+                        spawnSparks(this.root.position, this.energyColor, 10, 0.6);
+                    }
+                    this.root.position.y = 0;
+                    this.vel.y = 0;
+                    this.grounded = true;
+                    this.flipRate = 0;
+                    this.flipAngle *= Math.pow(0.01, dt);
+                } else {
+                    this.flipAngle += this.flipRate * dt;
+                }
+
+                let angleDiff = this.facingYaw - this.root.rotation.y;
+                while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                this.root.rotation.y += angleDiff * Math.min(1, 13 * dt);
+
+                this.root.scale.lerp(new THREE.Vector3(1, 1, 1), 11 * dt);
+                this.pelvis.rotation.x = this.flipAngle;
+
+                this.recoilOffset *= Math.pow(0.004, dt);
+                this.gunGroup.position.z = 0.48 - this.recoilOffset * 1.6;
+
+                if (this.stunTimer > 0) this.stunTimer -= dt;
+                if (this.comboResetTimer > 0) {
+                    this.comboResetTimer -= dt;
+                    if (this.comboResetTimer <= 0) this.comboStep = 0;
+                }
+
+                this.shieldMesh.visible = this.guarding;
+
+                if (this.attackTimer > 0) {
+                    this.attackTimer -= dt;
+                    const prog = 1 - Math.max(0, this.attackTimer / Math.max(0.01, this.attackDuration));
+                    const thrust = Math.sin(prog * Math.PI);
+
+                    if (this.attackKind === 'jab') {
+                        this.pelvis.position.z = 0.28 * thrust;
+                        this.torso.rotation.y = 0.22 * thrust;
+                        this.clawMesh.position.z = 0.92 + 0.35 * thrust;
+                    } else if (this.attackKind === 'heavy') {
+                        this.pelvis.position.z = 0.42 * thrust;
+                        this.gunGroup.rotation.x = -0.35 * thrust;
+                        this.torso.rotation.y = -0.28 * thrust;
+                    } else if (this.attackKind === 'throw') {
+                        this.clawMesh.position.z = 0.92 + 0.65 * thrust;
+                        this.pelvis.position.z = 0.25 * thrust;
+                    }
+
+                    if (this.attackTimer <= 0) {
+                        this.attackKind = null;
+                        this.attackHitApplied = false;
+                        this.pelvis.position.z = 0;
+                        this.clawMesh.position.z = 0.92;
+                        this.gunGroup.rotation.x = 0;
+                    }
+                } else if (this.guarding) {
+                    this.pelvis.position.z = -0.08;
+                    this.torso.rotation.y = 0;
+                    this.clawMesh.position.z = 0.92;
+                } else {
+                    this.pelvis.position.z = 0;
+                    this.torso.rotation.y = 0;
+                    this.clawMesh.position.z = 0.92;
+                    this.gunGroup.rotation.x = 0;
+                }
+
+                if (this.grounded && moveSpeedMag > 0.05) {
+                    this.runPhase += 16 * dt;
+                    this.pelvis.position.y = 0.62 + Math.abs(Math.sin(this.runPhase)) * 0.035;
+                    for (const w of this.wheelsL) w.rotation.x += 18 * dt;
+                    for (const w of this.wheelsR) w.rotation.x += 18 * dt;
+                } else {
+                    this.pelvis.position.y = 0.62;
+                }
+
+                for (let i = 0; i < this.scarfSegs.length; i++) {
+                    const seg = this.scarfSegs[i];
+                    seg.rotation.x = 0.14 + Math.sin(this.runPhase * 1.1 - i * 0.65) * 0.14;
+                    seg.rotation.y = Math.cos(this.runPhase * 0.8 - i * 0.5) * 0.14;
+                }
+            }
+        }
+
+        const p1 = new PlayerFighter({
+            id: 1,
+            name: 'Akira-Tank',
+            startPos: new THREE.Vector3(-5.5, 0, 1.5),
+            startYaw: Math.PI * 0.5,
+            primaryColor: 0xe11d48,
+            secondaryColor: 0xfbbf24,
+            energyColor: 0xfb7185,
+            hairColor: 0x110e1b,
+            eyeColor: 0xfbbf24
+        });
+
+        const p2 = new PlayerFighter({
+            id: 2,
+            name: 'Sora-Tank',
+            startPos: new THREE.Vector3(5.5, 0, -1.5),
+            startYaw: -Math.PI * 0.5,
+            primaryColor: 0x0284c7,
+            secondaryColor: 0x38bdf8,
+            energyColor: 0x38bdf8,
+            hairColor: 0xf1f5f9,
+            eyeColor: 0x38bdf8
+        });
+
+        function resolvePlayerSeparation() {
+            const diff = p2.root.position.clone().sub(p1.root.position);
+            diff.y = 0;
+            const dist = diff.length();
+            const minSep = 1.95;
+            if (dist > 0.001 && dist < minSep && Math.abs(p1.root.position.y - p2.root.position.y) < 1.3) {
+                const push = (minSep - dist) * 0.5;
+                diff.normalize();
+                p1.root.position.x -= diff.x * push;
+                p1.root.position.z -= diff.z * push;
+                p2.root.position.x += diff.x * push;
+                p2.root.position.z += diff.z * push;
+            }
+        }
+
+        // ==========================================
+        // ENEMIGOS 3D: DRONES Y MECAS HOSTILES
+        // ==========================================
+        const enemies = [];
+
+        function spawnEnemyDrone(isMech = false) {
+            const side = Math.random() > 0.5 ? 1 : -1;
+            const x = side * (7.5 + Math.random() * 5.2);
+            const z = (Math.random() - 0.5) * (ARENA_HALF_D * 1.45);
+            const group = new THREE.Group();
+            group.position.set(x, isMech ? 0 : 2.2 + Math.random() * 1.1, z);
+
+            const bodyColor = isMech ? 0x312e81 : 0x1e1b2e;
+            const accentColor = isMech ? 0xf43f5e : 0xfbbf24;
+
+            if (isMech) {
+                const torso = createAnimeMesh(new THREE.BoxGeometry(1.25, 1.35, 1.05), bodyColor, 1.05);
+                torso.position.y = 1.65;
+                group.add(torso);
+
+                const visor = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.95, 0.25, 0.15),
+                    new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+                );
+                visor.position.set(0, 1.85, 0.54);
+                group.add(visor);
+
+                const legL = createAnimeMesh(new THREE.BoxGeometry(0.36, 1.1, 0.42), 0x0f172a, 1.06);
+                legL.position.set(-0.35, 0.55, 0);
+                const legR = createAnimeMesh(new THREE.BoxGeometry(0.36, 1.1, 0.42), 0x0f172a, 1.06);
+                legR.position.set(0.35, 0.55, 0);
+                group.add(legL, legR);
+            } else {
+                const hull = createAnimeMesh(new THREE.OctahedronGeometry(0.62, 1), bodyColor, 1.06);
+                group.add(hull);
+
+                const eye = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: accentColor })
+                );
+                eye.position.set(0, 0, 0.52);
+                group.add(eye);
+
+                const wingL = createAnimeMesh(new THREE.BoxGeometry(0.95, 0.08, 0.28), accentColor, 1.08);
+                wingL.position.set(-0.85, 0.08, 0);
+                wingL.rotation.z = 0.22;
+                const wingR = createAnimeMesh(new THREE.BoxGeometry(0.95, 0.08, 0.28), accentColor, 1.08);
+                wingR.position.set(0.85, 0.08, 0);
+                wingR.rotation.z = -0.22;
+                group.add(wingL, wingR);
+            }
+
+            scene.add(group);
+            spawnSparks(group.position.clone().add(new THREE.Vector3(0, 0.8, 0)), accentColor, 10, 0.7);
+            enemies.push({
+                mesh: group,
+                isMech,
+                hp: isMech ? 80 : 32,
+                maxHp: isMech ? 80 : 32,
+                strafeDir: Math.random() > 0.5 ? 1 : -1,
+                strafeTimer: 1.5 + Math.random() * 2,
+                fireTimer: 1.5 + Math.random() * 1.6,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+            updateHudBars();
+        }
+
+        function startWave(waveNum) {
+            game.wave = waveNum;
+            const totalToSpawn = 4 + waveNum * 2;
+            game.waveEnemiesRemaining = totalToSpawn;
+            game.waveSpawnTimer = 0.2;
+            setToast(`¡OLEADA ${waveNum}! Drones y Mecas hostiles en camino (${totalToSpawn})`);
+            updateHudBars();
+        }
+
+        // ==========================================
+        // ACCIONES DE COMBATE PARA J1 Y J2
+        // ==========================================
+        function getPlayerMoveVec(fighter) {
+            let mx = 0, mz = 0;
+            if (fighter.id === 1) {
+                if (keys['KeyD']) mx += 1;
+                if (keys['KeyA']) mx -= 1;
+                if (keys['KeyS']) mz += 1;
+                if (keys['KeyW']) mz -= 1;
+            } else {
+                if (keys['ArrowRight']) mx += 1;
+                if (keys['ArrowLeft']) mx -= 1;
+                if (keys['ArrowDown']) mz += 1;
+                if (keys['ArrowUp']) mz -= 1;
+            }
+            const vec = new THREE.Vector3(mx, 0, mz);
+            if (vec.lengthSq() > 0.001) {
+                vec.normalize();
+                fighter.facingYaw = Math.atan2(vec.x, vec.z);
+            }
+            return vec;
+        }
+
+        function fireFighterWeapon(fighter, overdriveBoost = false) {
+            if (!game.started || game.gameOver || fighter.hp <= 0) return;
+            if (fighter.fireCooldown > 0 && !overdriveBoost) return;
+
+            fighter.fireCooldown = game.frenzy ? 0.16 : 0.25;
+            fighter.recoilOffset = 0.28;
+
+            fighter.root.updateMatrixWorld(true);
+            const muzzlePos = new THREE.Vector3();
+            fighter.muzzlePoint.getWorldPosition(muzzlePos);
+            muzzlePos.y = Math.max(0.75, muzzlePos.y);
+
+            const forwardDir = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+
+            let bestAimDir = forwardDir.clone();
+            let bestDot = 0.52;
+            for (const en of enemies) {
+                const toEn = en.mesh.position.clone().sub(muzzlePos);
+                toEn.y = 0;
+                const dist = toEn.length();
+                if (dist > 0.5 && dist < 24) {
+                    toEn.normalize();
+                    const dot = forwardDir.dot(toEn);
+                    if (dot > bestDot) {
+                        bestDot = dot;
+                        bestAimDir = toEn;
+                    }
+                }
+            }
+
+            const boltGeo = new THREE.CylinderGeometry(0.12, 0.12, 1.35, 8);
+            boltGeo.rotateX(Math.PI / 2);
+            const boltMat = new THREE.MeshBasicMaterial({ color: overdriveBoost ? 0xfbbf24 : fighter.energyColor });
+            const bolt = new THREE.Mesh(boltGeo, boltMat);
+            bolt.position.copy(muzzlePos);
+            bolt.lookAt(muzzlePos.clone().add(bestAimDir));
+            bolt.userData = {
+                ownerId: fighter.id,
+                vel: bestAimDir.multiplyScalar(overdriveBoost ? 44 : 36),
+                damage: overdriveBoost ? 28 : 16,
+                life: 1.6
+            };
+            scene.add(bolt);
+            playerBullets.push(bolt);
+
+            spawnSparks(muzzlePos, fighter.energyColor, 7, 0.65);
+        }
+
+        function triggerPlayerJab(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0 || fighter.stunTimer > 0) return;
+            if (fighter.attackTimer > 0.08) return;
+
+            fighter.comboStep = (fighter.comboStep % 3) + 1;
+            fighter.comboResetTimer = 0.9;
+            fighter.attackKind = 'jab';
+            fighter.attackDuration = 0.24;
+            fighter.attackTimer = 0.24;
+            fighter.attackHitApplied = false;
+
+            const fwd = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            fighter.vel.x += fwd.x * 6.2;
+            fighter.vel.z += fwd.z * 6.2;
+
+            const punchPos = fighter.root.position.clone().add(new THREE.Vector3(fwd.x * 1.35, 0.75, fwd.z * 1.35));
+            spawnSparks(punchPos, fighter.energyColor, 6, 0.6);
+            setToast(`${fighter.name} (J${fighter.id}) ejecuta Embestida Rápida x${fighter.comboStep}`);
+        }
+
+        function triggerPlayerHeavy(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0 || fighter.stunTimer > 0) return;
+            if (fighter.attackTimer > 0.1) return;
+
+            fighter.comboStep = 0;
+            fighter.attackKind = 'heavy';
+            fighter.attackDuration = 0.36;
+            fighter.attackTimer = 0.36;
+            fighter.attackHitApplied = false;
+
+            const fwd = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            fighter.vel.x += fwd.x * 9.5;
+            fighter.vel.z += fwd.z * 9.5;
+            if (fighter.grounded) fighter.vel.y = 4.4;
+
+            const kickPos = fighter.root.position.clone().add(new THREE.Vector3(fwd.x * 1.55, 0.85, fwd.z * 1.55));
+            spawnShockwave(kickPos, 0xfbbf24, 3.0);
+            spawnSparks(kickPos, 0xfbbf24, 10, 0.85);
+            setToast(`¡${fighter.name} (J${fighter.id}) lanza Obús / Impacto Pesado!`);
+        }
+
+        function triggerPlayerThrow(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0 || fighter.stunTimer > 0) return;
+            if (fighter.attackTimer > 0.1) return;
+
+            fighter.attackKind = 'throw';
+            fighter.attackDuration = 0.34;
+            fighter.attackTimer = 0.34;
+            fighter.attackHitApplied = false;
+
+            const fwd = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            fighter.vel.x += fwd.x * 8.0;
+            fighter.vel.z += fwd.z * 8.0;
+            setToast(`${fighter.name} (J${fighter.id}) dispara Gancho / Lanzamiento`);
+        }
+
+        function resolveMeleeHits(fighter) {
+            if (fighter.attackKind === null || fighter.attackHitApplied || fighter.hp <= 0) return;
+            const activeWindow = 1 - (fighter.attackTimer / Math.max(0.01, fighter.attackDuration));
+            if (activeWindow < 0.25 || activeWindow > 0.78) return;
+
+            const fwd = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            const reach = fighter.attackKind === 'heavy' ? 2.85 : 2.45;
+            const hitCenter = fighter.root.position.clone().add(new THREE.Vector3(fwd.x * 1.45, 0.85, fwd.z * 1.45));
+
+            let didHit = false;
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const en = enemies[i];
+                const enCenter = en.mesh.position.clone().add(new THREE.Vector3(0, en.isMech ? 1.4 : 0.3, 0));
+                if (hitCenter.distanceTo(enCenter) < reach + (en.isMech ? 0.8 : 0.45)) {
+                    const dmg = fighter.attackKind === 'heavy' ? 36 : (fighter.attackKind === 'throw' ? 30 : 18);
+                    damageEnemy(en, i, dmg, fighter);
+                    en.mesh.position.addScaledVector(fwd, fighter.attackKind === 'throw' ? 2.2 : 1.1);
+                    didHit = true;
+                }
+            }
+
+            if (game.friendlyFire) {
+                const other = fighter.id === 1 ? p2 : p1;
+                if (other.hp > 0 && other.invulnTimer <= 0) {
+                    const otherCenter = other.root.position.clone().add(new THREE.Vector3(0, 0.85, 0));
+                    if (hitCenter.distanceTo(otherCenter) < reach + 0.55) {
+                        if (fighter.attackKind === 'throw') {
+                            other.guarding = false;
+                            damageFighter(other, 16, true);
+                            other.vel.x += fwd.x * 16;
+                            other.vel.z += fwd.z * 16;
+                            other.vel.y = 8.5;
+                            other.grounded = false;
+                            other.stunTimer = 0.45;
+                            fighter.score += 100;
+                            fighter.overdrive = Math.min(100, fighter.overdrive + 14);
+                            updateHudBars();
+                            setToast(`¡${fighter.name} (J${fighter.id}) engancha y lanza a ${other.name} rompiendo guardia!`);
+                            didHit = true;
+                        } else if (other.guarding) {
+                            other.vel.x += fwd.x * 5.5;
+                            other.vel.z += fwd.z * 5.5;
+                            spawnSparks(otherCenter, 0x38bdf8, 8, 0.7);
+                            setToast(`${other.name} (J${other.id}) bloquea con su blindaje`);
+                            didHit = true;
+                        } else {
+                            const dmg = fighter.attackKind === 'heavy' ? 18 : 10;
+                            damageFighter(other, dmg, false);
+                            other.vel.x += fwd.x * (fighter.attackKind === 'heavy' ? 11.5 : 6.0);
+                            other.vel.z += fwd.z * (fighter.attackKind === 'heavy' ? 11.5 : 6.0);
+                            other.stunTimer = fighter.attackKind === 'heavy' ? 0.35 : 0.18;
+                            fighter.score += 75;
+                            fighter.overdrive = Math.min(100, fighter.overdrive + 10);
+                            updateHudBars();
+                            didHit = true;
+                        }
+                    }
+                }
+            }
+
+            if (didHit) {
+                fighter.attackHitApplied = true;
+                game.hitstopTimer = fighter.attackKind === 'heavy' ? 0.045 : 0.022;
+                game.shake = Math.max(game.shake, fighter.attackKind === 'heavy' ? 0.24 : 0.11);
+                spawnSparks(hitCenter, 0xfbbf24, fighter.attackKind === 'heavy' ? 16 : 9, 1.0);
+            }
+        }
+
+        function triggerPlayerFlip(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0) return;
+            if (fighter.dashCooldown > 0) return;
+
+            fighter.dashCooldown = 0.65;
+            fighter.invulnTimer = 0.65;
+
+            const dir = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            fighter.vel.x = dir.x * 18;
+            fighter.vel.z = dir.z * 18;
+            fighter.jump(12.2, -13.5);
+
+            game.speedLinesAlpha = Math.max(game.speedLinesAlpha, 0.55);
+            setToast(`¡${fighter.name} (J${fighter.id}) realiza un Giro Mortal acrobático!`);
+
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    if (!game.gameOver) spawnGhostAfterimage(fighter.root, fighter.energyColor);
+                }, i * 75);
+            }
+        }
+
+        function triggerPlayerDash(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0) return;
+            if (fighter.dashCooldown > 0) return;
+
+            fighter.dashCooldown = 0.75;
+            fighter.invulnTimer = 0.45;
+
+            const dir = new THREE.Vector3(Math.sin(fighter.root.rotation.y), 0, Math.cos(fighter.root.rotation.y)).normalize();
+            fighter.vel.x = dir.x * 24;
+            fighter.vel.z = dir.z * 24;
+            fighter.vel.y = Math.max(fighter.vel.y, 4.2);
+            fighter.grounded = false;
+
+            spawnShockwave(fighter.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)), fighter.energyColor, 4.0);
+            spawnGhostAfterimage(fighter.root, fighter.energyColor);
+            setToast(`¡Impulso Aéreo de ${fighter.name} (J${fighter.id})!`);
+        }
+
+        function triggerPlayerOverdrive(fighter) {
+            if (!game.started || game.gameOver || fighter.hp <= 0) return;
+            if (fighter.overdrive < 50) {
+                setToast(`${fighter.name} (J${fighter.id}) necesita 50% de Overdrive`);
+                return;
+            }
+
+            fighter.overdrive = Math.max(0, fighter.overdrive - 50);
+            updateHudBars();
+
+            document.body.classList.add('overdrive-bars');
+            game.invertFrames = 2;
+            game.impactFlash = 0.7;
+            game.chromaticFlash = 0.85;
+            game.hitstopTimer = 0.045;
+            game.shake = 0.32;
+            game.speedLinesAlpha = 0.9;
+
+            fighter.jump(13.2, -12.0);
+            const centerBurst = fighter.root.position.clone().add(new THREE.Vector3(0, 2.0, 0));
+            spawnShockwave(centerBurst, 0xfbbf24, 10.0);
+            spawnShockwave(centerBurst, fighter.energyColor, 7.5);
+            spawnSparks(centerBurst, 0xfbbf24, 28, 1.35);
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const en = enemies[i];
+                const dist = en.mesh.position.distanceTo(fighter.root.position);
+                if (dist < 13.5) {
+                    damageEnemy(en, i, 60, fighter);
+                }
+            }
+
+            for (let b = 0; b < 3; b++) {
+                setTimeout(() => fireFighterWeapon(fighter, true), b * 75);
+            }
+
+            setToast(`¡OVERDRIVE DE ${fighter.name.toUpperCase()} (J${fighter.id})!`);
+            setTimeout(() => {
+                document.body.classList.remove('overdrive-bars');
+            }, 1050);
+        }
+
+        function damageEnemy(en, index, amount, attacker) {
+            en.hp -= amount;
+            spawnSparks(en.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfbbf24, 8, 0.8);
+
+            if (en.hp <= 0) {
+                const pos = en.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+                spawnSparks(pos, en.isMech ? 0xf43f5e : 0xfbbf24, 22, 1.2);
+                spawnShockwave(pos, 0xfb7185, en.isMech ? 6.5 : 4.5);
+
+                scene.remove(en.mesh);
+                enemies.splice(index, 1);
+
+                if (attacker) {
+                    attacker.score += (en.isMech ? 350 : 150);
+                    attacker.overdrive = Math.min(100, attacker.overdrive + (en.isMech ? 25 : 16));
+                }
+                game.shake = Math.max(game.shake, en.isMech ? 0.25 : 0.12);
+            }
+            updateHudBars();
+        }
+
+        function damageFighter(fighter, amount, unblockable = false) {
+            if (fighter.invulnTimer > 0 || game.gameOver || fighter.hp <= 0) return;
+            if (fighter.guarding && !unblockable) {
+                amount = Math.max(1, Math.round(amount * 0.25));
+            }
+            fighter.invulnTimer = 0.55;
+            fighter.hp = Math.max(0, fighter.hp - amount);
+            game.shake = Math.max(game.shake, 0.22);
+            game.chromaticFlash = 0.6;
+            updateHudBars();
+
+            if (p1.hp <= 0 && p2.hp <= 0) {
+                game.gameOver = true;
+                const totalPts = p1.score + p2.score;
+                document.getElementById('modalTitle').textContent = 'PARTIDA FINALIZADA';
+                document.getElementById('modalDesc').innerHTML = `Ambos tanques cayeron en la <strong>Oleada ${game.wave}</strong>.<br><strong>Akira-Tank (J1):</strong> ${p1.score.toLocaleString()} pts • <strong>Sora-Tank (J2):</strong> ${p2.score.toLocaleString()} pts (Total: <strong>${totalPts.toLocaleString()}</strong>).`;
+                document.getElementById('btnStartGame').textContent = '🔄 Jugar de Nuevo (2 Jugadores)';
+                document.getElementById('gameModal').classList.remove('hidden');
+            }
+        }
+
+        function startGame() {
+            for (const b of playerBullets) scene.remove(b);
+            playerBullets.length = 0;
+            for (const b of enemyBullets) scene.remove(b);
+            enemyBullets.length = 0;
+            for (const e of enemies) scene.remove(e.mesh);
+            enemies.length = 0;
+
+            game.started = true;
+            game.gameOver = false;
+
+            p1.hp = 100;
+            p1.overdrive = 50;
+            p1.score = 0;
+            p1.root.position.set(-5.5, 0, 1.5);
+            p1.vel.set(0, 0, 0);
+            p1.facingYaw = Math.PI * 0.5;
+
+            p2.hp = 100;
+            p2.overdrive = 50;
+            p2.score = 0;
+            p2.root.position.set(5.5, 0, -1.5);
+            p2.vel.set(0, 0, 0);
+            p2.facingYaw = -Math.PI * 0.5;
+
+            document.getElementById('gameModal').classList.add('hidden');
+            startWave(1);
+        }
+
+        // ==========================================
+        // CONTROLES DE TECLADO PARA J1 Y J2
+        // ==========================================
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (!game.started || game.gameOver) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (p1.grounded && p1.hp > 0) p1.jump(12.2, 0);
+            } else if (e.code === 'ShiftLeft') {
+                e.preventDefault();
+                triggerPlayerFlip(p1);
+            } else if (e.code === 'KeyR') {
+                triggerPlayerDash(p1);
+            } else if (e.code === 'KeyE') {
+                fireFighterWeapon(p1, false);
+            } else if (e.code === 'KeyG') {
+                triggerPlayerOverdrive(p1);
+            } else if (e.code === 'KeyT') {
+                triggerPlayerHeavy(p1);
+            } else if (e.code === 'KeyV') {
+                triggerPlayerThrow(p1);
+            }
+
+            if (e.code === 'KeyK') {
+                if (p2.grounded && p2.hp > 0) p2.jump(12.2, 0);
+            } else if (e.code === 'KeyL') {
+                triggerPlayerFlip(p2);
+            } else if (e.code === 'Semicolon') {
+                triggerPlayerDash(p2);
+            } else if (e.code === 'Digit1' || e.code === 'Numpad1') {
+                fireFighterWeapon(p2, false);
+            } else if (e.code === 'Digit2' || e.code === 'Numpad2') {
+                triggerPlayerJab(p2);
+            } else if (e.code === 'Digit3' || e.code === 'Numpad3') {
+                triggerPlayerHeavy(p2);
+            } else if (e.code === 'KeyM') {
+                triggerPlayerOverdrive(p2);
+            } else if (e.code === 'KeyN') {
+                triggerPlayerThrow(p2);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        window.addEventListener('resize', () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            fxCanvas.width = width;
+            fxCanvas.height = height;
+        });
+
+        // ==========================================
+        // POST-PROCESADO ANIME 2D Y BUCLE PRINCIPAL (60 FPS)
+        // ==========================================
+        function drawAnimeOverlay(dt, rawDt, now) {
+            fxCtx.clearRect(0, 0, width, height);
+
+            const targetLines = game.frenzy ? 0.55 : 0;
+            game.speedLinesAlpha += (targetLines - game.speedLinesAlpha) * 3.5 * dt;
+
+            if (game.speedLinesAlpha > 0.02) {
+                fxCtx.save();
+                const cx = width * 0.5;
+                const cy = height * 0.5;
+                const maxR = Math.hypot(cx, cy);
+                fxCtx.strokeStyle = `rgba(255, 255, 255, ${game.speedLinesAlpha * 0.42})`;
+
+                for (let i = 0; i < 44; i++) {
+                    const ang = (Math.PI * 2 * i) / 44 + Math.sin(now * 0.02 + i) * 0.025;
+                    const r0 = maxR * (0.58 + (i % 3) * 0.08);
+                    fxCtx.lineWidth = (i % 4 === 0) ? 3.0 : 1.2;
+                    fxCtx.beginPath();
+                    fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+                    fxCtx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+                    fxCtx.stroke();
+                }
+                fxCtx.restore();
+            }
+
+            if (game.chromaticFlash > 0.02) {
+                fxCtx.save();
+                fxCtx.globalCompositeOperation = 'screen';
+                fxCtx.fillStyle = `rgba(244, 63, 94, ${game.chromaticFlash * 0.14})`;
+                fxCtx.fillRect(-8, 0, width, height);
+                fxCtx.fillStyle = `rgba(56, 189, 248, ${game.chromaticFlash * 0.14})`;
+                fxCtx.fillRect(8, 0, width, height);
+                fxCtx.restore();
+                game.chromaticFlash *= Math.pow(0.04, rawDt);
+            }
+
+            if (game.impactFlash > 0.02) {
+                fxCtx.fillStyle = `rgba(255, 255, 255, ${game.impactFlash})`;
+                fxCtx.fillRect(0, 0, width, height);
+                game.impactFlash *= Math.pow(0.015, rawDt);
+            }
+
+            if (game.invertFrames > 0) {
+                fxCtx.save();
+                fxCtx.globalCompositeOperation = 'difference';
+                fxCtx.fillStyle = '#ffffff';
+                fxCtx.fillRect(0, 0, width, height);
+                fxCtx.restore();
+                game.invertFrames--;
+            }
+        }
+
+        let lastTime = performance.now();
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            if (game.hitstopTimer > 0) {
+                game.hitstopTimer -= rawDt;
+                drawAnimeOverlay(0.01, rawDt, now);
+                renderer.render(scene, camera);
+                return;
+            }
+
+            game.timeScale += (game.targetTimeScale - game.timeScale) * 7 * rawDt;
+            const dt = rawDt * game.timeScale;
+
+            for (let i = 0; i < sakuraCount; i++) {
+                const p = sakuraList[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.rx += 2.0 * dt;
+                p.ry += 1.6 * dt;
+                if (p.x < -16) p.x = 16;
+                if (p.y < 0.2) { p.y = 11; p.x = (Math.random() - 0.5) * 30; }
+
+                sakuraDummy.position.set(p.x, p.y, p.z);
+                sakuraDummy.rotation.set(p.rx, p.ry, 0);
+                sakuraDummy.updateMatrix();
+                sakuraInst.setMatrixAt(i, sakuraDummy.matrix);
+            }
+            sakuraInst.instanceMatrix.needsUpdate = true;
+
+            if (game.started && !game.gameOver) {
+                if (game.waveEnemiesRemaining > 0) {
+                    game.waveSpawnTimer -= dt;
+                    if (game.waveSpawnTimer <= 0 && enemies.length < 7) {
+                        const spawnMech = (game.wave >= 2 && game.waveEnemiesRemaining % 3 === 0) || (game.wave === 1 && game.waveEnemiesRemaining === 1);
+                        spawnEnemyDrone(spawnMech);
+                        game.waveEnemiesRemaining--;
+                        game.waveSpawnTimer = Math.max(0.75, 1.75 - game.wave * 0.12);
+                    }
+                } else if (enemies.length === 0) {
+                    startWave(game.wave + 1);
+                }
+
+                const moveSpeed = game.frenzy ? 13.0 : 9.8;
+
+                // Movimiento libre J1 (Akira)
+                const m1 = getPlayerMoveVec(p1);
+                p1.guarding = Boolean(keys['KeyC']) && p1.grounded && p1.hp > 0;
+                if (p1.hp > 0) {
+                    if (p1.grounded || Math.hypot(p1.vel.x, p1.vel.z) < 12) {
+                        const spdScale = p1.guarding ? 0.45 : 1.0;
+                        p1.vel.x += (m1.x * moveSpeed * spdScale - p1.vel.x) * 13 * dt;
+                        p1.vel.z += (m1.z * moveSpeed * spdScale - p1.vel.z) * 13 * dt;
+                    }
+                    if (keys['KeyF']) triggerPlayerJab(p1);
+                } else {
+                    p1.vel.x *= Math.pow(0.05, dt);
+                    p1.vel.z *= Math.pow(0.05, dt);
+                }
+                p1.updatePhysicsAndLimbs(dt, m1.length());
+                resolveMeleeHits(p1);
+
+                // Movimiento libre J2 (Sora)
+                const m2 = getPlayerMoveVec(p2);
+                p2.guarding = (Boolean(keys['Comma']) || Boolean(keys['ShiftRight'])) && p2.grounded && p2.hp > 0;
+                if (p2.hp > 0) {
+                    if (p2.grounded || Math.hypot(p2.vel.x, p2.vel.z) < 12) {
+                        const spdScale = p2.guarding ? 0.45 : 1.0;
+                        p2.vel.x += (m2.x * moveSpeed * spdScale - p2.vel.x) * 13 * dt;
+                        p2.vel.z += (m2.z * moveSpeed * spdScale - p2.vel.z) * 13 * dt;
+                    }
+                } else {
+                    p2.vel.x *= Math.pow(0.05, dt);
+                    p2.vel.z *= Math.pow(0.05, dt);
+                }
+                p2.updatePhysicsAndLimbs(dt, m2.length());
+                resolveMeleeHits(p2);
+
+                resolvePlayerSeparation();
+
+                // IA y movimiento de enemigos 3D
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const en = enemies[i];
+                    en.bobPhase += 4.2 * dt;
+                    if (!en.isMech) {
+                        en.mesh.position.y += Math.sin(en.bobPhase) * 0.4 * dt;
+                    }
+
+                    en.strafeTimer -= dt;
+                    if (en.strafeTimer <= 0) {
+                        en.strafeDir *= -1;
+                        en.strafeTimer = 1.4 + Math.random() * 1.8;
+                    }
+
+                    const aliveTargets = [p1, p2].filter(f => f.hp > 0);
+                    if (aliveTargets.length > 0) {
+                        aliveTargets.sort((a, b) => a.root.position.distanceTo(en.mesh.position) - b.root.position.distanceTo(en.mesh.position));
+                        const chosen = aliveTargets[0];
+
+                        const toT = chosen.root.position.clone().sub(en.mesh.position);
+                        toT.y = 0;
+                        const distT = toT.length();
+                        const dirT = distT > 0.01 ? toT.clone().normalize() : new THREE.Vector3(0, 0, 1);
+                        en.mesh.rotation.y = Math.atan2(dirT.x, dirT.z);
+
+                        const moveSpd = en.isMech ? 3.2 : 4.4;
+                        if (distT > 9.5) {
+                            en.mesh.position.addScaledVector(dirT, moveSpd * dt);
+                        } else if (distT < 4.8) {
+                            en.mesh.position.addScaledVector(dirT, -moveSpd * 0.65 * dt);
+                        }
+                        const perp = new THREE.Vector3(-dirT.z, 0, dirT.x).multiplyScalar(en.strafeDir * moveSpd * 0.45);
+                        en.mesh.position.addScaledVector(perp, dt);
+                        en.mesh.position.x = Math.max(-ARENA_HALF_W + 1, Math.min(ARENA_HALF_W - 1, en.mesh.position.x));
+                        en.mesh.position.z = Math.max(-ARENA_HALF_D + 1, Math.min(ARENA_HALF_D - 1, en.mesh.position.z));
+
+                        en.fireTimer -= dt;
+                        if (en.fireTimer <= 0) {
+                            en.fireTimer = en.isMech ? 2.1 : 2.5;
+                            const origin = en.mesh.position.clone().add(new THREE.Vector3(0, en.isMech ? 1.5 : 0, 0));
+                            const aimTarget = chosen.root.position.clone().add(new THREE.Vector3(0, 1.25, 0));
+                            const shotDir = aimTarget.sub(origin).normalize();
+
+                            const eBolt = new THREE.Mesh(
+                                new THREE.SphereGeometry(0.18, 8, 8),
+                                new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+                            );
+                            eBolt.position.copy(origin);
+                            eBolt.userData = { vel: shotDir.multiplyScalar(16.5), damage: en.isMech ? 14 : 9, life: 3.0 };
+                            scene.add(eBolt);
+                            enemyBullets.push(eBolt);
+                        }
+                    }
+                }
+
+                // Proyectiles de J1 y J2
+                for (let i = playerBullets.length - 1; i >= 0; i--) {
+                    const b = playerBullets[i];
+                    b.position.addScaledVector(b.userData.vel, dt);
+                    b.userData.life -= dt;
+
+                    const attacker = b.userData.ownerId === 1 ? p1 : p2;
+                    let hitSomething = false;
+
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        const en = enemies[j];
+                        const center = en.mesh.position.clone().add(new THREE.Vector3(0, en.isMech ? 1.5 : 0, 0));
+                        const hitRadius = en.isMech ? 1.35 : 1.05;
+                        if (b.position.distanceTo(center) < hitRadius) {
+                            damageEnemy(en, j, b.userData.damage, attacker);
+                            hitSomething = true;
+                            break;
+                        }
+                    }
+
+                    if (!hitSomething && game.friendlyFire) {
+                        const other = b.userData.ownerId === 1 ? p2 : p1;
+                        if (other.hp > 0) {
+                            const otherCenter = other.root.position.clone().add(new THREE.Vector3(0, 0.85, 0));
+                            if (b.position.distanceTo(otherCenter) < 1.15) {
+                                damageFighter(other, 8);
+                                hitSomething = true;
+                            }
+                        }
+                    }
+
+                    if (hitSomething || b.userData.life <= 0) {
+                        scene.remove(b);
+                        playerBullets.splice(i, 1);
+                    }
+                }
+
+                // Proyectiles enemigos
+                for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                    const eb = enemyBullets[i];
+                    eb.position.addScaledVector(eb.userData.vel, dt);
+                    eb.userData.life -= dt;
+
+                    let blockedByCover = false;
+                    if (eb.position.y < 1.3) {
+                        for (const cb of coverBlocks) {
+                            if (Math.abs(eb.position.x - cb.x) < cb.halfW && Math.abs(eb.position.z - cb.z) < cb.halfD) {
+                                blockedByCover = true;
+                                spawnSparks(eb.position, 0xfbbf24, 4, 0.45);
+                                break;
+                            }
+                        }
+                    }
+
+                    let hitFighter = null;
+                    for (const f of [p1, p2]) {
+                        if (f.hp > 0) {
+                            const fCenter = f.root.position.clone().add(new THREE.Vector3(0, 0.85, 0));
+                            if (!blockedByCover && eb.position.distanceTo(fCenter) < 1.2) {
+                                hitFighter = f;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (hitFighter) {
+                        damageFighter(hitFighter, eb.userData.damage);
+                        scene.remove(eb);
+                        enemyBullets.splice(i, 1);
+                        continue;
+                    }
+
+                    if (blockedByCover || eb.position.y <= 0 || eb.userData.life <= 0) {
+                        scene.remove(eb);
+                        enemyBullets.splice(i, 1);
+                    }
+                }
+            }
+
+            // Actualizar partículas, ondas y ghosts
+            for (let i = particles3D.length - 1; i >= 0; i--) {
+                const p = particles3D[i];
+                p.position.x += p.userData.vx * dt;
+                p.position.y += p.userData.vy * dt;
+                p.position.z += p.userData.vz * dt;
+                p.userData.vy -= 14 * dt;
+                p.userData.life -= p.userData.decay * dt;
+                p.scale.setScalar(Math.max(0.01, p.userData.life));
+                if (p.userData.life <= 0) {
+                    scene.remove(p);
+                    particles3D.splice(i, 1);
+                }
+            }
+
+            for (let i = shockwaves3D.length - 1; i >= 0; i--) {
+                const sw = shockwaves3D[i];
+                sw.userData.scale += (sw.userData.maxScale - sw.userData.scale) * 8 * dt;
+                sw.userData.life -= 2.4 * dt;
+                sw.scale.setScalar(sw.userData.scale);
+                sw.material.opacity = Math.max(0, sw.userData.life);
+                if (sw.userData.life <= 0) {
+                    scene.remove(sw);
+                    shockwaves3D.splice(i, 1);
+                }
+            }
+
+            for (let i = ghosts3D.length - 1; i >= 0; i--) {
+                const g = ghosts3D[i];
+                g.userData.life -= 3.0 * dt;
+                g.material.opacity = Math.max(0, g.userData.life * 0.34);
+                if (g.userData.life <= 0) {
+                    scene.remove(g);
+                    ghosts3D.splice(i, 1);
+                }
+            }
+
+            const midPlayersX = ((p1.root.position.x + p2.root.position.x) * 0.5) * 0.25;
+            const desiredCam = new THREE.Vector3(midPlayersX, 11.8, 17.2);
+            camera.position.lerp(desiredCam, 5 * rawDt);
+
+            if (game.shake > 0.005) {
+                camera.position.x += (Math.random() - 0.5) * game.shake;
+                camera.position.y += (Math.random() - 0.5) * game.shake;
+                game.shake *= Math.pow(0.015, rawDt);
+            }
+
+            camera.lookAt(new THREE.Vector3(midPlayersX, 1.3, -0.6));
+
+            renderer.render(scene, camera);
+            drawAnimeOverlay(dt, rawDt, now);
+        }
+
+        window.onload = function () {
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
