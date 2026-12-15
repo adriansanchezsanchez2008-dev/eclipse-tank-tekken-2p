@@ -147,7 +147,7 @@
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <div class="flex items-center gap-1.5">
                         <span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>
-                        <span id="p1TitleLabel" class="movie-font text-xs sm:text-sm font-black tracking-wider text-rose-300">J1 // AKIRA-HUMANO</span>
+                            <span id="p1TitleLabel" class="movie-font text-xs sm:text-sm font-black tracking-wider text-rose-300">J1 · AKIRA · HUMANO</span>
                     </div>
                     <span id="p1ScoreText" class="text-[11px] font-extrabold text-amber-200">0 PTS</span>
                 </div>
@@ -165,7 +165,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex-1">
                         <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-rose-200 mb-0.5">
-                            <span>OD [G]</span>
+                            <span>Especial [G]</span>
                             <span id="p1OdText">50%</span>
                         </div>
                         <div class="w-full h-1.5 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
@@ -173,7 +173,7 @@
                         </div>
                     </div>
                     <button onclick="cycleFormMode(p1)" class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 transition">
-                        🔄 <span id="p1ModeBadge">HUMANO</span> [Q]
+                        🔄 Forma: <span id="p1ModeBadge">HUMANO</span> [Q/X]
                     </button>
                 </div>
             </div>
@@ -183,7 +183,7 @@
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <div class="flex items-center gap-1.5">
                         <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
-                        <span id="p2TitleLabel" class="movie-font text-xs sm:text-sm font-black tracking-wider text-cyan-300">J2 // SORA-HUMANO</span>
+                        <span id="p2TitleLabel" class="movie-font text-xs sm:text-sm font-black tracking-wider text-cyan-300">J2 · SORA · HUMANO</span>
                     </div>
                     <span id="p2ScoreText" class="text-[11px] font-extrabold text-cyan-200">0 PTS</span>
                 </div>
@@ -201,7 +201,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex-1">
                         <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-cyan-200 mb-0.5">
-                            <span>OD [M]</span>
+                            <span>Especial [M]</span>
                             <span id="p2OdText">50%</span>
                         </div>
                         <div class="w-full h-1.5 bg-slate-900/95 rounded-full overflow-hidden border border-white/10">
@@ -209,54 +209,40 @@
                         </div>
                     </div>
                     <button onclick="cycleFormMode(p2)" class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-100 transition">
-                        🔄 <span id="p2ModeBadge">HUMANO</span> [/]
+                        🔄 Forma: <span id="p2ModeBadge">HUMANO</span> [/]
                     </button>
                 </div>
             </div>
 
-            <!-- Oleada, Fuego Cruzado y Modo de Control -->
-            <div class="bg-black/60 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/15 shadow-2xl flex flex-col justify-between min-w-[148px]">
-                <div class="flex items-center justify-between gap-1.5">
+            <!-- Estado de la oleada -->
+            <div class="bg-black/60 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/15 shadow-2xl flex flex-col justify-center min-w-[156px]">
+                <div class="flex items-center justify-between gap-2">
                     <span id="waveBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200">
                         OLEADA 1
                     </span>
-                    <span class="text-[10px] font-bold text-slate-300">
-                        Enem: <span id="enemyCountText" class="text-rose-300 font-extrabold">0</span>
+                    <span class="text-[10px] font-bold text-slate-300 whitespace-nowrap">
+                        Enemigos: <span id="enemyCountText" class="text-rose-300 font-extrabold">0</span>
                     </span>
-                </div>
-                <div class="grid grid-cols-2 gap-1 mt-1.5">
-                    <button id="btnFriendlyFire" onclick="toggleFriendlyFire()" class="px-1.5 py-1 rounded-lg text-[10px] font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition">
-                        J1↔J2: <span id="ffStatus" class="text-emerald-300">ON</span>
-                    </button>
-                    <button id="btnControlMode" onclick="cycleControlMode()" class="px-1.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 transition">
-                        📱 <span id="controlModeLabel">AUTO</span>
-                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Botones superiores rápidos -->
         <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button onclick="cycleFormMode(p1)" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 text-rose-200">
-                <span>🐉</span> <span class="hidden md:inline">J1 Forma</span>
-            </button>
-            <button onclick="cycleFormMode(p2)" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 text-cyan-200">
-                <span>🐋</span> <span class="hidden md:inline">J2 Forma</span>
-            </button>
             <button id="btnPause" onclick="togglePauseGame()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 text-amber-200">
                 <span>⏸️</span> <span class="hidden sm:inline" id="pauseBtnText">Pausa</span>
             </button>
-            <button id="btnSlowMo" onclick="toggleSlowMo()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 text-sky-300">
-                <span>⏱️</span> <span class="hidden sm:inline">Lento</span>
+            <button id="btnSlowMo" onclick="toggleSlowMo()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 text-sky-300" title="Activar o desactivar cámara lenta" aria-label="Cámara lenta">
+                <span>⏱️</span> <span class="hidden sm:inline">Cámara lenta</span>
             </button>
-            <button id="btnFrenzy" onclick="toggleFrenzy()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 text-amber-300">
-                <span>🔥</span> <span class="hidden sm:inline">Frenético</span>
+            <button id="btnFrenzy" onclick="toggleFrenzy()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 text-amber-300" title="Aumentar la velocidad del combate" aria-label="Velocidad aumentada">
+                <span>⏩</span> <span class="hidden sm:inline">Velocidad +</span>
             </button>
-            <button onclick="openRestartModal()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-200" title="Reiniciar partida">
-                🔄
+            <button onclick="openRestartModal()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-rose-200" title="Reiniciar partida" aria-label="Reiniciar partida">
+                🔄 <span class="hidden sm:inline">Reiniciar</span>
             </button>
-            <button id="btnHud" onclick="toggleHud()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-200" title="Ocultar / Mostrar HUD">
-                👁️
+            <button onclick="openControlsHelp()" class="cinema-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-white" title="Abrir la guía de controles (H)">
+                ❔ <span class="hidden sm:inline">Ayuda</span>
             </button>
         </div>
     </header>
@@ -275,8 +261,8 @@
 
         <!-- Botones Centrales Rápidos -->
         <div class="pointer-events-auto flex flex-col items-center gap-2 mb-1">
-            <button id="touchTransformBtn" class="touch-pad-btn px-3.5 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
-                <span>🔄</span> <span id="touchFormText">A Dragón Rojo</span>
+                <button id="touchTransformBtn" class="touch-pad-btn px-3.5 py-2.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+                <span>🔄</span> <span id="touchFormText">Cambiar forma: Dragón</span>
             </button>
             <div class="flex gap-2">
                 <button id="touchJumpBtn" class="touch-pad-btn px-3 py-2 rounded-xl text-[11px] font-extrabold text-emerald-200">
@@ -292,7 +278,7 @@
         <div class="pointer-events-auto flex flex-col items-end gap-2">
             <div class="flex gap-2">
                 <button id="touchOverdriveBtn" class="touch-pad-btn px-3 py-2 rounded-xl text-[11px] font-extrabold text-amber-300">
-                    ⚡ OD
+                    ⚡ Especial
                 </button>
                 <button id="touchThrowBtn" class="touch-pad-btn px-3 py-2 rounded-xl text-[11px] font-extrabold text-fuchsia-200">
                     ⚓ Gancho
@@ -301,85 +287,123 @@
             <div class="grid grid-cols-3 gap-2">
                 <button id="touchAtk1Btn" class="touch-pad-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-rose-200">
                     <span class="text-base">🔥</span>
-                    <span class="text-[10px] font-black">ATK 1</span>
+                    <span class="text-[10px] font-black">FUEGO</span>
                 </button>
                 <button id="touchAtk2Btn" class="touch-pad-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-amber-200">
                     <span class="text-base">⚔️</span>
-                    <span class="text-[10px] font-black">ATK 2</span>
+                    <span class="text-[10px] font-black">RÁPIDO</span>
                 </button>
                 <button id="touchAtk3Btn" class="touch-pad-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-cyan-200">
                     <span class="text-base">🌋</span>
-                    <span class="text-[10px] font-black">ATK 3</span>
+                    <span class="text-[10px] font-black">FUERTE</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- HUD Inferior de Escritorio -->
-    <footer id="desktopFooterHud" class="hud-layer fixed bottom-5 left-4 right-4 sm:bottom-7 z-20 flex flex-col items-center gap-2 pointer-events-none">
-        <div id="statusToast" class="text-[11px] sm:text-xs font-semibold text-amber-200 bg-black/65 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/15 shadow-lg text-center max-w-5xl">
-            J1: WASD Mover • Q/X Forma (Humano→Dragón Rojo→Tanque) • E Fuego • F Rápido • T Pesado • C Guardia • V Gancho • Espacio Saltar • Shift Mortal • R Impulso • G OD | J2: Flechas Mover • / Forma (Humano→Ballena Azul→Dragón Rojo→Tanque) • 1/2/3 Ataques • N Gancho • , o ShiftDer Guardia • K Saltar • L Mortal • ; Impulso • M OD
+    <!-- Acciones de escritorio: separadas por jugador y color -->
+    <footer id="desktopFooterHud" class="hud-layer fixed bottom-4 left-3 right-3 sm:bottom-6 sm:left-4 sm:right-4 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <div id="statusToast" class="text-[11px] sm:text-xs font-semibold text-amber-100 bg-black/70 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/15 shadow-lg text-center max-w-3xl">
+            Derrota a los enemigos por oleadas. J1: WASD · J2: Flechas
         </div>
-        <div class="pointer-events-auto flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-5xl">
-            <button onclick="cycleFormMode(p1)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-amber-200">
-                <span>🐉</span> Forma J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">Q / X</span>
-            </button>
-            <button onclick="fireFighterWeapon(p1, false)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-rose-200">
-                <span>🔥</span> Fuego J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">E</span>
-            </button>
-            <button onclick="triggerPlayerJab(p1)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-rose-200">
-                <span>⚔️</span> Rápido J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">F</span>
-            </button>
-            <button onclick="triggerPlayerHeavy(p1)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-amber-200">
-                <span>🌋</span> Pesado J1 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">T</span>
-            </button>
-            <button onclick="cycleFormMode(p2)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-cyan-200">
-                <span>🐋</span> Forma J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">/</span>
-            </button>
-            <button onclick="fireFighterWeapon(p2, false)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-cyan-200">
-                <span>💧</span> Ataque 1 J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">1</span>
-            </button>
-            <button onclick="triggerPlayerJab(p2)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-cyan-200">
-                <span>⚔️</span> Ataque 2 J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">2</span>
-            </button>
-            <button onclick="triggerPlayerHeavy(p2)" class="cinema-btn px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 text-cyan-200">
-                <span>🌊</span> Ataque 3 J2 <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">3</span>
-            </button>
+        <div class="pointer-events-auto grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-4xl">
+            <div class="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-rose-400/35 bg-black/60 backdrop-blur-md px-2 py-1.5 shadow-xl">
+                <span class="px-2 text-[10px] font-black tracking-wider text-rose-200">J1 · ROJO</span>
+                <button onclick="fireFighterWeapon(p1, false)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-rose-100" aria-label="Jugador 1: fuego, tecla E">🔥 Fuego <kbd class="text-[10px] px-1 rounded bg-white/10">E</kbd></button>
+                <button onclick="triggerPlayerJab(p1)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-rose-100" aria-label="Jugador 1: ataque rápido, tecla F">⚔️ Rápido <kbd class="text-[10px] px-1 rounded bg-white/10">F</kbd></button>
+                <button onclick="triggerPlayerHeavy(p1)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-amber-100" aria-label="Jugador 1: ataque fuerte, tecla T">🌋 Fuerte <kbd class="text-[10px] px-1 rounded bg-white/10">T</kbd></button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-cyan-400/35 bg-black/60 backdrop-blur-md px-2 py-1.5 shadow-xl">
+                <span class="px-2 text-[10px] font-black tracking-wider text-cyan-200">J2 · AZUL</span>
+                <button onclick="fireFighterWeapon(p2, false)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-cyan-100" aria-label="Jugador 2: agua, tecla 1">💧 Agua <kbd class="text-[10px] px-1 rounded bg-white/10">1</kbd></button>
+                <button onclick="triggerPlayerJab(p2)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-cyan-100" aria-label="Jugador 2: ataque rápido, tecla 2">⚔️ Rápido <kbd class="text-[10px] px-1 rounded bg-white/10">2</kbd></button>
+                <button onclick="triggerPlayerHeavy(p2)" class="cinema-btn px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 text-cyan-100" aria-label="Jugador 2: ataque fuerte, tecla 3">🌊 Fuerte <kbd class="text-[10px] px-1 rounded bg-white/10">3</kbd></button>
+            </div>
         </div>
     </footer>
+
+    <!-- Guía rápida: se puede abrir en cualquier momento con H -->
+    <div id="controlsHelpModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="max-w-xl w-full rounded-3xl border border-white/15 bg-[#0d081c]/95 p-5 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-cyan-300">Guía rápida</p>
+                    <h2 class="movie-font text-2xl font-black text-white">¿Qué hago?</h2>
+                </div>
+                <button onclick="closeControlsHelp()" class="cinema-btn rounded-xl px-3 py-2 text-sm font-bold" aria-label="Cerrar la ayuda">Cerrar ✕</button>
+            </div>
+            <p class="text-sm text-slate-300 mb-4">Derroten juntos las oleadas. Muevan a su jugador, cambien de forma y ataquen.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <section class="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 space-y-2">
+                    <h3 class="font-black text-rose-200">J1 · ROJO</h3>
+                    <p><strong>Mover</strong> · WASD</p>
+                    <p><strong>Forma</strong> · Q o X</p>
+                    <p><strong>Atacar</strong> · E fuego · F rápido · T fuerte</p>
+                    <p class="text-xs text-slate-300">C defensa · V gancho · Espacio saltar · Shift giro · R impulso · G especial</p>
+                </section>
+                <section class="rounded-2xl border border-cyan-400/30 bg-cyan-500/10 p-4 space-y-2">
+                    <h3 class="font-black text-cyan-200">J2 · AZUL</h3>
+                    <p><strong>Mover</strong> · Flechas</p>
+                    <p><strong>Forma</strong> · /</p>
+                    <p><strong>Atacar</strong> · 1 agua · 2 rápido · 3 fuerte</p>
+                    <p class="text-xs text-slate-300">, defensa · N gancho · K saltar · L giro · ; impulso · M especial</p>
+                </section>
+            </div>
+            <p class="mt-4 text-center text-xs text-slate-400">En móvil: joystick a la izquierda, acciones a la derecha. Pulsa H o Esc para cerrar.</p>
+            <details class="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                <summary class="cursor-pointer text-center text-xs font-bold text-slate-200">Opciones de partida</summary>
+                <div class="flex flex-wrap justify-center gap-2 pt-3">
+                    <button id="btnFriendlyFire" onclick="toggleFriendlyFire()" class="rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-slate-100 transition hover:bg-white/20">
+                        🔥 Fuego amigo: <span id="ffStatus" class="text-emerald-300">ON</span>
+                    </button>
+                    <button id="btnControlMode" onclick="cycleControlMode()" class="rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-2 text-xs font-bold text-amber-100 transition hover:bg-amber-500/30">
+                        🎮 Controles: <span id="controlModeLabel">Auto · PC</span>
+                    </button>
+                </div>
+            </details>
+        </div>
+    </div>
 
     <!-- Modal de Inicio / Pausa / Fin de Partida -->
     <div id="gameModal" class="fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="max-w-2xl w-full bg-[#0d081c]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
             <img src="eclipse-clash-banner.svg" alt="Dragón rojo y ballena azul enfrentados bajo un eclipse" class="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-3 h-20 sm:h-28 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] rounded-t-3xl object-cover" loading="eager">
-            <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-rose-400 mb-2">🌘 ARENA 3D • 🐉 FUEGO VS AGUA 🐋 • 2P + MÓVIL</p>
+            <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-rose-300 mb-2">JUEGO COOPERATIVO · 2 JUGADORES · OLEADAS</p>
             <img src="eclipse-clash-logo.svg" alt="" class="mx-auto mb-2 h-12 w-12 drop-shadow-[0_0_14px_rgba(96,220,255,0.45)]">
             <h2 id="modalTitle" class="movie-font text-2xl sm:text-4xl font-black tracking-wide bg-gradient-to-r from-amber-200 via-rose-300 to-cyan-300 bg-clip-text text-transparent mb-3">
                 Eclipse Clash 🐉🐋
             </h2>
             <p id="modalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
-                Alterna en combate entre <strong>Humano</strong>, <strong>Dragón Rojo</strong> (con fuego y aliento ígneo), <strong>Ballena Azul Pequeña</strong> en J2 (lanza agua y chorros acuáticos) y <strong>Tanque</strong>. Cuando el <strong>agua de la Ballena Azul</strong> choca con el <strong>fuego o llamas del Dragón Rojo</strong>, se crea una reacción de <strong>humo/vapor</strong> que neutraliza parte del impacto.
+                <strong>Objetivo:</strong> derrota las oleadas de drones y mecas en equipo. Cambia de forma para combinar el fuego del Dragón Rojo con el agua de la Ballena Azul.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
-                <div class="space-y-1">
-                    <div class="font-extrabold text-rose-300 uppercase tracking-wider">Jugador 1 (Humano / Dragón Rojo / Tanque)</div>
-                    <div><strong>WASD:</strong> Mover 3D • <strong>Q / X:</strong> Ciclar 3 Formas</div>
-                    <div><strong>E / F / T:</strong> Fuego / Rápido / Pesado</div>
-                    <div><strong>C / V / Espacio / Shift / R / G:</strong> Guardia, Gancho, Saltar, Giro, Impulso, OD</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-sm bg-white/5 border border-white/10 rounded-2xl p-4 mb-3">
+                <div class="space-y-1.5">
+                    <div class="font-extrabold text-rose-300 uppercase tracking-wider">J1 · Rojo</div>
+                    <div><strong>Mover:</strong> WASD</div>
+                    <div><strong>Forma:</strong> Q / X</div>
+                    <div><strong>Atacar:</strong> E fuego · F rápido · T fuerte</div>
                 </div>
-                <div class="space-y-1">
-                    <div class="font-extrabold text-cyan-300 uppercase tracking-wider">Jugador 2 Azul (Humano / Ballena / Dragón / Tanque)</div>
-                    <div><strong>Flechas:</strong> Mover 3D • <strong>/ :</strong> Ciclar Formas</div>
-                    <div><strong>1 / 2 / 3:</strong> Agua o Ataques 1, 2 y 3 • <strong>N:</strong> Gancho</div>
-                    <div><strong>, o ShiftDer / K / L / ; / M:</strong> Guardia, Saltar, Giro, Impulso, OD</div>
+                <div class="space-y-1.5">
+                    <div class="font-extrabold text-cyan-300 uppercase tracking-wider">J2 · Azul</div>
+                    <div><strong>Mover:</strong> Flechas</div>
+                    <div><strong>Forma:</strong> /</div>
+                    <div><strong>Atacar:</strong> 1 agua · 2 rápido · 3 fuerte</div>
                 </div>
             </div>
+            <details class="text-left text-xs text-slate-300 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 mb-5">
+                <summary class="cursor-pointer font-bold text-slate-100">Ver acciones avanzadas</summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                    <p><strong class="text-rose-200">J1:</strong> C defensa · V gancho · Espacio saltar · Shift giro · R impulso · G especial.</p>
+                    <p><strong class="text-cyan-200">J2:</strong> , defensa · N gancho · K saltar · L giro · ; impulso · M especial.</p>
+                    <p class="sm:col-span-2">En móvil, usa el joystick izquierdo para moverte y los botones del lado derecho para atacar.</p>
+                </div>
+            </details>
             <div class="flex flex-col sm:flex-row gap-2.5">
-                <button id="btnResumeGame" onclick="resumeFromPause()" class="hidden sm:flex-1 py-3.5 rounded-2xl font-extrabold text-sm tracking-wider uppercase bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
+                <button id="btnResumeGame" onclick="resumeFromPause()" class="hidden flex-1 py-3.5 rounded-2xl font-extrabold text-sm tracking-wider uppercase bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
                     ⏯️ Continuar
                 </button>
                 <button id="btnStartGame" onclick="startGame()" class="flex-1 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base tracking-wider uppercase bg-gradient-to-r from-rose-600 via-amber-500 to-cyan-500 text-slate-950 shadow-lg hover:brightness-110 transition active:scale-[0.99]">
-                    ▶️ Iniciar Combate 3D
+                    ▶️ Empezar partida
                 </button>
             </div>
         </div>
@@ -447,9 +471,33 @@
 
         const keys = {};
         const touchJoyVec = { x: 0, z: 0 };
+        let controlsHelpPausedGame = false;
 
         function setToast(msg) {
             statusToast.textContent = msg;
+        }
+
+        function openControlsHelp() {
+            const help = document.getElementById('controlsHelpModal');
+            if (!help.classList.contains('hidden')) return;
+            controlsHelpPausedGame = game.started && !game.paused && !game.gameOver;
+            if (controlsHelpPausedGame) {
+                game.paused = true;
+                document.getElementById('pauseBtnText').textContent = 'Reanudar';
+            }
+            help.classList.remove('hidden');
+            help.classList.add('flex');
+        }
+
+        function closeControlsHelp() {
+            const help = document.getElementById('controlsHelpModal');
+            help.classList.add('hidden');
+            help.classList.remove('flex');
+            if (controlsHelpPausedGame && game.paused) {
+                game.paused = false;
+                document.getElementById('pauseBtnText').textContent = 'Pausa';
+            }
+            controlsHelpPausedGame = false;
         }
 
         // ==========================================
@@ -484,7 +532,7 @@
             }
 
             if (game.controlModePref === 'auto') {
-                modeLabel.textContent = game.mobileActive ? 'AUTO:MÓVIL' : 'AUTO:PC';
+                modeLabel.textContent = game.mobileActive ? 'Auto · Móvil' : 'Auto · PC';
             } else if (game.controlModePref === 'mobile') {
                 modeLabel.textContent = 'MÓVIL';
             } else {
@@ -552,7 +600,7 @@
             updateTimeScale();
             if (game.frenzy) {
                 game.chromaticFlash = 0.65;
-                setToast('¡MODO FRENÉTICO! Movimiento y cadencia de fuego elevados');
+                setToast('Velocidad aumentada: movimiento y ataques más rápidos');
             }
         }
 
@@ -1619,7 +1667,7 @@
 
         function syncTouchFormLabel() {
             const el = document.getElementById('touchFormText');
-            if (el) el.textContent = `A ${getNextFormDisplayName(p1)}`;
+            if (el) el.textContent = `Cambiar forma: ${getNextFormDisplayName(p1)}`;
         }
 
         // ==========================================
@@ -2100,7 +2148,7 @@
             document.getElementById('p1ScoreText').textContent = `${p1.score} PTS`;
             const p1FormUp = getFormDisplayName(p1).toUpperCase();
             document.getElementById('p1ModeBadge').textContent = p1FormUp;
-            document.getElementById('p1TitleLabel').textContent = `J1 // ${p1.name.toUpperCase()}-${p1FormUp}`;
+            document.getElementById('p1TitleLabel').textContent = `J1 · ${p1.name.toUpperCase()} · ${p1FormUp}`;
 
             document.getElementById('p2HpText').textContent = String(Math.ceil(p2.hp));
             document.getElementById('p2HpBar').style.width = `${(p2.hp / p2.maxHp) * 100}%`;
@@ -2109,7 +2157,7 @@
             document.getElementById('p2ScoreText').textContent = `${p2.score} PTS`;
             const p2FormUp = getFormDisplayName(p2).toUpperCase();
             document.getElementById('p2ModeBadge').textContent = p2FormUp;
-            document.getElementById('p2TitleLabel').textContent = `J2 // ${p2.name.toUpperCase()}-${p2FormUp}`;
+            document.getElementById('p2TitleLabel').textContent = `J2 · ${p2.name.toUpperCase()} · ${p2FormUp}`;
 
             syncTouchFormLabel();
         }
@@ -2185,8 +2233,20 @@
                 e.preventDefault();
             }
 
+            const helpIsOpen = !document.getElementById('controlsHelpModal').classList.contains('hidden');
+            if (code === 'Escape' && helpIsOpen) {
+                closeControlsHelp();
+                return;
+            }
             if (code === 'Escape' || code === 'KeyP') {
+                if (helpIsOpen) return;
                 togglePauseGame();
+                return;
+            }
+
+            if (code === 'KeyH') {
+                if (!helpIsOpen) openControlsHelp();
+                else closeControlsHelp();
                 return;
             }
 
