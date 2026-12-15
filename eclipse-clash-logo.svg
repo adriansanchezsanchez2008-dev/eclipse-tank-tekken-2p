@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Logo de Eclipse Clash</title>
+  <desc id="desc">Emblema de un eclipse con un dragón de fuego rojo y una ballena azul de agua.</desc>
+  <defs>
+    <linearGradient id="rim" x1=".12" y1=".1" x2=".88" y2=".9"><stop stop-color="#ff755a"/><stop offset=".48" stop-color="#ffd36f"/><stop offset="1" stop-color="#61e9ff"/></linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#a31544"/><stop offset=".55" stop-color="#f43f45"/><stop offset="1" stop-color="#ffc45e"/></linearGradient>
+    <linearGradient id="wave" x1="0" x2="1"><stop stop-color="#aaf8ff"/><stop offset=".5" stop-color="#31c3f4"/><stop offset="1" stop-color="#2563d9"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="256" cy="256" r="232" fill="#0b0820" stroke="url(#rim)" stroke-width="15"/>
+  <circle cx="256" cy="244" r="174" fill="#100e28" stroke="#f8d98c" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M109 292a157 157 0 0 1 270-107" fill="none" stroke="#ff6750" stroke-width="12" stroke-linecap="round" filter="url(#soft)"/>
+  <path d="M404 214a157 157 0 0 1-271 110" fill="none" stroke="#35cdf6" stroke-width="12" stroke-linecap="round" filter="url(#soft)"/>
+  <circle cx="256" cy="244" r="112" fill="#070716" stroke="#fff2c7" stroke-opacity=".52" stroke-width="4"/>
+  <path d="M116 294c34-9 57-29 73-59-1 27-8 45-22 61 33-8 51-32 65-70 23 28 22 57-1 81 32-14 53-39 62-75 23 28 20 64-7 88-45 39-120 23-170-26z" fill="url(#flame)" stroke="#ffc27a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M201 255c18-23 41-31 66-25l29 17-19 21-31 4-18 18-25-9-17-13z" fill="#ef4444" stroke="#ffd17a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M215 250l-11-24 25 10M243 237l8-25 14 29" fill="#ffd17a" stroke="#9b1c3c" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="245" cy="250" r="4" fill="#fffbe2"/>
+  <path d="M279 270c25-9 51-3 76 17-18 30-47 45-79 39-22-4-38-17-47-35 17-20 32-28 50-21z" fill="url(#wave)" stroke="#baf7ff" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M331 270c20-20 40-25 61-20-12 14-17 28-14 46 11 11 18 24 20 37-29-9-51-28-67-63z" fill="#2b83e5" stroke="#baf7ff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="294" cy="275" r="4" fill="#fff"/>
+  <path d="M284 332c-21 10-40 12-61 9 21 20 50 28 78 23 27-5 49-19 65-43-30 16-55 20-82 11z" fill="#42d4ff" opacity=".8"/>
+  <g fill="#fff2ce"><circle cx="184" cy="160" r="4"/><circle cx="324" cy="154" r="3"/><circle cx="369" cy="222" r="3"/><circle cx="145" cy="235" r="3"/></g>
+</svg>

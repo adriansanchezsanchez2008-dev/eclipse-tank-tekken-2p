@@ -15,6 +15,7 @@ Arena de combate 3D para **dos jugadores**, con partidas locales, controles tác
 ## Archivos
 
 - `eclipse_clash.html`: versión publicada del juego.
+- `eclipse-clash-banner.svg` y `eclipse-clash-logo.svg`: banner e identidad vectorial originales.
 - `eclipse_tank_tekken_2p_hibrido_movil.html`: código fuente adjunto que sirvió como base.
 
 El juego carga Three.js desde un CDN, por lo que necesita conexión a internet para iniciar la escena 3D.

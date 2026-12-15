@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Eclipse Clash 🐉🐋 | Arena 3D para 2 jugadores</title>
+    <link rel="icon" type="image/svg+xml" href="eclipse-clash-logo.svg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -350,7 +351,9 @@
     <!-- Modal de Inicio / Pausa / Fin de Partida -->
     <div id="gameModal" class="fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="max-w-2xl w-full bg-[#0d081c]/95 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <img src="eclipse-clash-banner.svg" alt="Dragón rojo y ballena azul enfrentados bajo un eclipse" class="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-3 h-20 sm:h-28 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] rounded-t-3xl object-cover" loading="eager">
             <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-rose-400 mb-2">🌘 ARENA 3D • 🐉 FUEGO VS AGUA 🐋 • 2P + MÓVIL</p>
+            <img src="eclipse-clash-logo.svg" alt="" class="mx-auto mb-2 h-12 w-12 drop-shadow-[0_0_14px_rgba(96,220,255,0.45)]">
             <h2 id="modalTitle" class="movie-font text-2xl sm:text-4xl font-black tracking-wide bg-gradient-to-r from-amber-200 via-rose-300 to-cyan-300 bg-clip-text text-transparent mb-3">
                 Eclipse Clash 🐉🐋
             </h2>
@@ -1477,10 +1480,10 @@
                 this.recoilOffset = THREE.MathUtils.lerp(this.recoilOffset, 0, Math.min(1, dt * 18));
                 this.root.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 12));
 
-                this.hShield.visible = this.guarding && this.form === 'human';
-                this.dShield.visible = this.guarding && this.form === 'dragon';
-                this.wShield.visible = this.guarding && this.form === 'whale' && this.hasSmallWhale;
-                this.tShield.visible = this.guarding && this.form === 'tank';
+                if (this.hShield) this.hShield.visible = this.guarding && this.form === 'human';
+                if (this.dShield) this.dShield.visible = this.guarding && this.form === 'dragon';
+                if (this.wShield) this.wShield.visible = this.guarding && this.form === 'whale' && this.hasSmallWhale;
+                if (this.tShield) this.tShield.visible = this.guarding && this.form === 'tank';
 
                 const isAttacking = this.attackTimer > 0;
                 let attackThrust = 0;

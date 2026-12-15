@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+  <title id="title">Eclipse Clash: dragón rojo y ballena azul</title>
+  <desc id="desc">Ilustración vectorial de un dragón de fuego y una pequeña ballena de agua enfrentados bajo un eclipse.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100b28"/><stop offset=".58" stop-color="#301344"/><stop offset="1" stop-color="#071a35"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ffe4a7" stop-opacity=".88"/><stop offset=".42" stop-color="#f472b6" stop-opacity=".36"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ring" x1=".1" y1=".2" x2=".9" y2=".8"><stop stop-color="#ff653d"/><stop offset=".48" stop-color="#ffd166"/><stop offset="1" stop-color="#46dcff"/></linearGradient>
+    <linearGradient id="fire" x1="0" x2="1"><stop stop-color="#ff3b35"/><stop offset=".55" stop-color="#ff8b30"/><stop offset="1" stop-color="#ffe489"/></linearGradient>
+    <linearGradient id="sea" x1="0" x2="1"><stop stop-color="#80f0ff"/><stop offset=".52" stop-color="#26b9f2"/><stop offset="1" stop-color="#2168db"/></linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6658"/><stop offset="1" stop-color="#741a52"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1600" height="560" fill="url(#sky)"/>
+  <ellipse cx="800" cy="240" rx="420" ry="310" fill="url(#halo)"/>
+  <g fill="#fff4d6" opacity=".7"><circle cx="126" cy="89" r="2"/><circle cx="242" cy="181" r="2.5"/><circle cx="391" cy="63" r="1.8"/><circle cx="546" cy="130" r="2"/><circle cx="671" cy="55" r="1.5"/><circle cx="931" cy="83" r="2"/><circle cx="1090" cy="54" r="1.8"/><circle cx="1340" cy="136" r="2.5"/><circle cx="1496" cy="75" r="1.8"/></g>
+  <g opacity=".42" fill="#19152f"><path d="M0 390h110v-102h60v102h84v-146h48v146h113v-82h52v82h98v-129h61v129h85v-190h48v190h91v-111h55v111h93v-151h57v151h78v-97h61v97h93v-145h53v145h112v170H0z"/></g>
+  <circle cx="800" cy="248" r="152" fill="#080719" stroke="url(#ring)" stroke-width="8" filter="url(#glow)"/>
+  <circle cx="800" cy="248" r="131" fill="#100e28" stroke="#fff1cd" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M646 314a170 170 0 0 0 305-114" fill="none" stroke="#ffbd69" stroke-opacity=".75" stroke-width="3"/>
+  <path d="M656 366c80 37 204 39 291 1" fill="none" stroke="#68dfff" stroke-opacity=".58" stroke-width="4"/>
+  <!-- red dragon -->
+  <g filter="url(#glow)">
+    <path d="M76 392c88-33 149-69 210-137-8 71-36 121-93 170 92-12 151-57 194-132 16 63 4 114-36 158 95-34 157-100 187-198 61 85 48 177-37 239H96z" fill="url(#wing)" stroke="#ff9c67" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M325 350c83-93 180-124 290-102 62 12 93 48 114 91-54-13-92-5-131 20-66 42-123 51-206 28z" fill="#b91c3b" stroke="#ff8065" stroke-width="7"/>
+    <path d="M466 322c48-58 85-111 103-174 42 51 48 106 23 159 54-45 85-95 91-153 49 57 54 116 14 177 43-10 77-29 102-59-8 67-39 119-92 151-64 39-161 36-246 4z" fill="url(#wing)" stroke="#ffb16d" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M557 251c28-41 76-57 139-47l68 36-39 44-85 9-40 36-59-15-39-30z" fill="#ef4444" stroke="#ffc078" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M582 246l-26-52 56 26M640 222l14-52 27 57" fill="#ffc46b" stroke="#9c2036" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M647 253l32 10" stroke="#fff4cf" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="645" cy="244" r="7" fill="#fff7d3"/><circle cx="647" cy="244" r="3" fill="#1a0d20"/>
+    <path d="M713 273c37-4 68 0 95 16-31-2-48 4-68 18 29 1 48 9 68 25-45-11-78-13-119-6z" fill="url(#fire)"/>
+    <path d="M708 286c36 7 58 15 79 30" fill="none" stroke="#fff1a6" stroke-width="7" stroke-linecap="round"/>
+    <path d="M450 351c-62 42-96 73-138 124" fill="none" stroke="#ff9b63" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <!-- water arc -->
+  <path d="M1528 389c-102-172-285-220-480-125-46 22-76 48-102 78 114-71 238-72 340-25 92 42 144 101 207 167" fill="none" stroke="#2acbff" stroke-opacity=".72" stroke-width="22" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M1510 387c-92-140-259-185-438-107-42 18-74 41-106 70 116-57 222-53 315-11 90 41 143 100 206 163" fill="none" stroke="#baf7ff" stroke-opacity=".9" stroke-width="5" stroke-linecap="round"/>
+  <!-- blue whale -->
+  <g filter="url(#glow)" stroke-linejoin="round">
+    <path d="M1022 332c17-69 91-112 183-112 87 0 159 38 223 104-43 69-105 112-203 117-79 4-145-25-181-75-20 13-50 24-77 26 20-25 38-44 55-60z" fill="url(#sea)" stroke="#b8f7ff" stroke-width="7"/>
+    <path d="M1166 351c54 42 123 55 209 42-44 27-101 38-153 29-36-6-68-20-88-39z" fill="#d9fbff" opacity=".78"/>
+    <path d="M1393 316c42-51 77-67 122-69-24 33-31 58-29 95 27 26 44 53 50 82-57-22-102-59-143-108z" fill="#2f83e6" stroke="#a6f4ff" stroke-width="6"/>
+    <path d="M1089 296c13-26 36-38 67-40" fill="none" stroke="#e4fcff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="1082" cy="291" r="8" fill="#fff"/><circle cx="1084" cy="291" r="4" fill="#12213e"/>
+    <path d="M1044 315c-24-20-47-29-73-27 17 12 29 25 40 44" fill="none" stroke="#8df1ff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M1176 218c-17-32-11-51 18-67 11 28 9 47-6 68" fill="none" stroke="#75eaff" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g fill="#8eeeff" opacity=".9"><circle cx="990" cy="206" r="8"/><circle cx="1011" cy="177" r="5"/><circle cx="1031" cy="200" r="3"/><path d="M932 372c-25-16-40-16-58-8 18 1 31 8 43 22z"/><path d="M967 420c-27-8-42-4-56 9 19-5 33-3 48 6z"/></g>
+  <g fill="#ffd27b"><path d="M745 342l-24 16 30-4z"/><path d="M769 372l-16 21 28-13z"/><path d="M866 350l19 13-25-3z"/></g>
+  <path d="M0 500c231-40 451-29 669 10 190 34 420 31 931-25v75H0z" fill="#0a1832" opacity=".88"/>
+  <path d="M0 519c274-35 477-13 702 17 227 31 454 18 898-29" fill="none" stroke="#38c9f3" stroke-opacity=".4" stroke-width="3"/>
+</svg>
