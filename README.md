@@ -1,15 +1,20 @@
-# ECLIPSE TANK TEKKEN 2P — 3D con Enemigos
+# Eclipse Clash 🐉🐋
 
-Combate 3D de tanques para 2 jugadores locales, con oleadas de drones y mecas enemigos, disparos, coberturas y combate cuerpo a cuerpo.
+Arena de combate 3D para **dos jugadores**, con partidas locales, controles táctiles y transformaciones. El Dragón Rojo usa fuego; la Ballena Azul responde con agua, y el choque crea efectos de vapor.
 
-## Jugar en línea
-[Abre ECLIPSE TANK TEKKEN 2P aquí](https://adriansanchezsanchez2008-dev.github.io/eclipse-tank-tekken-2p/)
+## Jugar
 
-## Controles principales
-- **Jugador 1 (Akira-Tank):** `WASD` para moverse • `E` Cañón • `F` Embestida Rápida • `T` Obús Pesado • `C` Guardia • `V` Gancho • `Espacio` Saltar • `Shift` Giro Mortal • `R` Impulso • `G` Overdrive.
-- **Jugador 2 (Sora-Tank):** `Flechas` para moverse • `1` Cañón • `2` Embestida Rápida • `3` Obús Pesado • `,` o `ShiftDerecho` Guardia • `N` Gancho • `K` Saltar • `L` Giro Mortal • `;` Impulso • `M` Overdrive.
+[Abre Eclipse Clash en GitHub Pages](https://adriansanchezsanchez2008-dev.github.io/eclipse-tank-tekken-2p/).
 
-En la pantalla también puedes activar o desactivar el fuego amigo, la cámara lenta y el modo frenético.
+## Modos y controles
 
-## Cómo jugar
-Pulsa el enlace de GitHub Pages para jugar en línea. Para abrirlo localmente, abre `index.html` o `eclipse_tank_tekken_2p_3d_enemigos.html` en un navegador moderno con soporte WebGL.
+- **Jugador 1:** WASD para moverse; Q/X para cambiar de forma; E/F/T para ataques; C para guardia; V para gancho; Espacio para saltar; Shift para giro; R para impulso; G para Overdrive.
+- **Jugador 2:** flechas para moverse; `/` o `:` para cambiar de forma; 1/2/3 para ataques; N para gancho; K para saltar; L para giro; `;` para impulso; M para Overdrive.
+- En móvil, usa el joystick y los botones táctiles que aparecen en pantalla.
+
+## Archivos
+
+- `eclipse_clash.html`: versión publicada del juego.
+- `eclipse_tank_tekken_2p_hibrido_movil.html`: código fuente adjunto que sirvió como base.
+
+El juego carga Three.js desde un CDN, por lo que necesita conexión a internet para iniciar la escena 3D.
